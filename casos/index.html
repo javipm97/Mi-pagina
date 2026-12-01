@@ -125,17 +125,17 @@ details .ex{background:var(--fill);border-radius:14px;padding:12px 14px;font-var
   </nav>
 </div>
 <script src="data-sizing.js"></script>
-<script src="data-struct1.js"></script>
-<script src="data-struct2.js"></script>
+<script src="data-struct.js"></script>
 <script src="data-synth.js"></script>
 <script src="data-brain.js"></script>
+<script src="data-casos.js"></script>
 <script>
 "use strict";
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[ri(0,a.length-1)];
-const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:1});
+const fmt=n=>{try{return Number(n).toLocaleString("es-ES",{maximumFractionDigits:1,useGrouping:"always"})}catch(e){return Number(n).toLocaleString("es-ES",{maximumFractionDigits:1})}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const dkey=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
 const today=()=>dkey(new Date());
@@ -207,13 +207,15 @@ function weekKeys(){const t=new Date();const dow=(t.getDay()+6)%7;const mon=addD
 /* ---------- categorías ---------- */
 const CATS=[
  {id:"mental",n:"Cálculo mental",d:"Sprint de 60 s, sin calculadora",kind:"sprint"},
- {id:"quant",n:"Márgenes y P&L",d:"5 problemas con la solución paso a paso",kind:"set"},
+ {id:"fracc",n:"Fracciones",d:"Sprint de 60 s: 1/7, 3/8, 1/12… de memoria",kind:"sprint"},
+ {id:"quant",n:"Márgenes y P&L",d:"5 problemas de caso, con la solución paso a paso",kind:"set"},
  {id:"tabla",n:"Lectura de tablas",d:"P&L por segmentos y so what",kind:"table"},
  {id:"graf",n:"Gráficos",d:"El so what de un gráfico en 30 s",kind:"chart"},
  {id:"struct",n:"Estructuras",d:"Árbol MECE con hipótesis en 2 min",kind:"open",t:120},
  {id:"sizing",n:"Market sizing",d:"Estimación razonada en 3 min",kind:"open",t:180},
  {id:"synth",n:"Síntesis",d:"Recomendación top-down en 60 s",kind:"open",t:60},
- {id:"brain",n:"Brainstorming",d:"Ideas ordenadas en cubos, 2 min",kind:"open",t:120}
+ {id:"brain",n:"Brainstorming",d:"Ideas ordenadas en cubos, 2 min",kind:"open",t:120},
+ {id:"caso",n:"Casos completos",d:"Un caso entero, paso a paso, como en la entrevista",kind:"case"}
 ];
 const CHK={
  struct:"Comprueba: 3 o 4 áreas que no se solapan · 2 o 3 puntos por área, propios de este cliente y no genéricos · dices por dónde empezarías y por qué.",
@@ -226,64 +228,76 @@ const cat=id=>CATS.find(c=>c.id===id);
 /* ---------- generadores: cálculo mental ---------- */
 const MENTAL=[
  ()=>{const a=ri(5,40)*100,b=ri(11,Math.max(12,a/10-1))*10;return{q:`<b>${fmt(a)} − ${fmt(b)}</b>`,a:a-b,tol:0,unit:"",ex:`${fmt(a)} − ${fmt(b)} = ${fmt(a-b)}`}},
- ()=>{const p=pick([5,10,15,20,25,30,40,60,75]),n=ri(2,40)*20;return{q:`<b>${p}% of ${fmt(n)}</b>`,a:p*n/100,tol:0,unit:"",ex:`${p}% de ${fmt(n)} = ${fmt(p*n/100)}`}},
- ()=>{const b=pick([200,250,300,400,500,600,800,1200,1500]),a=Math.round(b*ri(5,90)/1000)*10;return{q:`<b>${fmt(a)} / ${fmt(b)}</b> as a percentage`,a:a/b*100,tol:1.5,unit:"%",ex:`${fmt(a)} / ${fmt(b)} = ${fmt(a/b*100)}%`}},
+ ()=>{const p=pick([5,10,15,20,25,30,40,60,75]),n=ri(2,40)*20;return{q:`<b>${p}% de ${fmt(n)}</b>`,a:p*n/100,tol:0,unit:"",ex:`${p}% de ${fmt(n)} = ${fmt(p*n/100)}. Es una cantidad: no lleva %.`}},
+ ()=>{const b=pick([200,250,300,400,500,600,800,1200,1500]),a=Math.round(b*ri(5,90)/1000)*10;return{q:`<b>${fmt(a)} / ${fmt(b)}</b> en porcentaje`,a:a/b*100,tol:1.5,unit:"%",ex:`${fmt(a)} / ${fmt(b)} = ${fmt(a/b*100)}%`}},
  ()=>{const a=ri(2,9)*10+ri(0,1)*5,b=ri(3,12)*10;return{q:`<b>${a} × ${b}</b>`,a:a*b,tol:0,unit:"",ex:`${a} × ${b} = ${fmt(a*b)}`}},
- ()=>{const a=ri(2,20)*100,p=pick([-40,-30,-25,-20,-15,-10,-5,5,10,15,20,25,30,40,50,60]),b=a*(1+p/100);return{q:`From <b>${fmt(a)}</b> to <b>${fmt(b)}</b>: % change`,a:p,tol:1,unit:"%",ex:`(${fmt(b)} − ${fmt(a)}) / ${fmt(a)} = ${p}%`}}
+ ()=>{const a=ri(2,20)*100,p=pick([-40,-30,-25,-20,-15,-10,-5,5,10,15,20,25,30,40,50,60]),b=a*(1+p/100);return{q:`De <b>${fmt(a)}</b> a <b>${fmt(b)}</b>: variación en %`,a:p,tol:1,unit:"%",ex:`(${fmt(b)} − ${fmt(a)}) / ${fmt(a)} = ${p>0?"+":""}${p}%. Di el signo primero: ${p>0?"sube":"baja"}.`}}
+];
+const MENTAL2=[
+ ()=>{const p=pick([20,25,40,50,80,120,150,300]),u=pick([200,400,500,800,2000]),r=p*u/1000;return{q:`<b>${fmt(r)} M€</b> de ingresos / <b>${fmt(u)} mil</b> unidades: precio por unidad`,a:p,tol:0,unit:"€",ex:`${fmt(r)} M€ / ${fmt(u)} mil = ${fmt(r*1000)} mil € / ${fmt(u)} mil = ${p} €`}},
+ ()=>{const p=pick([12,15,35,45,65]),n=ri(11,95)*10;return{q:`<b>${p}% de ${fmt(n)}</b>`,a:p*n/100,tol:.5,unit:"",ex:`${p}% de ${fmt(n)} = ${fmt(p*n/100)}`}},
+ ()=>{const b=ri(1,9)*100,g=pick([10,20,50]),a=Math.round(b*(1+g/100)*(1+g/100));return{q:`<b>${fmt(b)}</b> crece un <b>${g}%</b> dos años seguidos: valor final`,a,tol:0,unit:"",ex:`${fmt(b)} × ${fmt(1+g/100)} × ${fmt(1+g/100)} = ${fmt(a)}. No es sumar un ${2*g}%.`}},
+ ()=>{const f=pick([[1,6],[1,7],[1,8],[1,9],[3,8],[5,8],[2,3],[5,6],[7,8],[1,12]]);return{q:`<b>${f[0]}/${f[1]}</b> en porcentaje`,a:f[0]/f[1]*100,tol:.6,unit:"%",ex:`${f[0]}/${f[1]} = ${fmt(f[0]/f[1]*100)}%`}}
+];
+const MENTAL3=[
+ ()=>{const c=ri(11,95)/10,p=pick([15,20,25,40,45,60,120]);return{q:`<b>${fmt(c)} millones</b> de clientes × <b>${p} €</b>: ingresos en M€`,a:c*p,tol:.6,unit:"M€",ex:`${fmt(c)} × ${p} = ${fmt(c*p)} M€`}},
+ ()=>{const n=pick([4,6,8,9,12,18]);return{q:`Los ingresos se duplican en <b>${n} años</b>: crecimiento anual aproximado`,a:72/n,tol:1.6,unit:"%",ex:`Regla del 72: 72 / ${n} ≈ ${fmt(72/n)}% al año`}},
+ ()=>{const n=ri(2,40)*20,p=pick([5,15,20,25,40,60]);return{q:`<b>${fmt(p*n/100)}</b> es el <b>${p}%</b> de qué número`,a:n,tol:0,unit:"",ex:`${fmt(p*n/100)} / ${fmt(p/100)} = ${fmt(n)}`}}
+];
+/* fracciones: la tabla que hay que saberse de memoria */
+const FR=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[1,6],[5,6],[1,7],[2,7],[3,7],[1,8],[3,8],[5,8],[7,8],[1,9],[2,9],[1,11],[1,12]];
+const FRHARD=[[1,6],[1,7],[2,7],[3,7],[1,8],[3,8],[5,8],[7,8],[1,9],[1,11],[1,12],[5,6]];
+const FRACC=[
+ ()=>{const f=pick(lvl("fracc")===1?FRHARD.concat(FR):FRHARD);return{q:`<b>${f[0]}/${f[1]}</b> en porcentaje, con un decimal`,a:f[0]/f[1]*100,tol:.11,unit:"%",ex:`${f[0]}/${f[1]} = <b>${fmt(f[0]/f[1]*100)}%</b>`}},
+ ()=>{const f=pick(FRHARD),n=f[1]*ri(4,40)*(f[1]>9?1:5);return{q:`<b>${fmt(f[0]/f[1]*100)}% de ${fmt(n)}</b>`,a:n*f[0]/f[1],tol:.5,unit:"",ex:`${fmt(f[0]/f[1]*100)}% = ${f[0]}/${f[1]}. ${fmt(n)} / ${f[1]}${f[0]>1?` × ${f[0]}`:""} = <b>${fmt(n*f[0]/f[1])}</b>`}},
+ ()=>{const f=pick(FRHARD);return{q:`<b>${fmt(f[0]/f[1]*100)}%</b> es qué fracción: dime el denominador${f[0]>1?` (numerador ${f[0]})`:" (numerador 1)"}`,a:f[1],tol:0,unit:"",ex:`${fmt(f[0]/f[1]*100)}% = <b>${f[0]}/${f[1]}</b>`}}
 ];
 
 /* ---------- generadores: márgenes y P&L ---------- */
 const QUANT=[
- ()=>{const R=ri(3,15)*100,m=ri(8,45),P=Math.round(R*m/1000)*10,C=R-P;
-  return{q:`Revenue is <b>€${fmt(R)}k</b> and total costs are <b>€${fmt(C)}k</b>. What is the operating margin?`,a:P/R*100,tol:1,unit:"%",
-  ex:`Beneficio = ${fmt(R)} − ${fmt(C)} = ${fmt(P)}. Margen = ${fmt(P)} / ${fmt(R)} = <b>${fmt(P/R*100)}%</b>. Comprueba: ¿más o menos que la mitad? ${P/R<.5?"Menos":"Más"}, cuadra.`}},
- ()=>{const p=ri(4,20),v=ri(1,p-1),cm=p-v,u=ri(2,30)*100,F=cm*u;
-  return{q:`Price per unit <b>€${p}</b>, variable cost per unit <b>€${v}</b>, fixed costs <b>€${fmt(F)}</b>. How many units to break even?`,a:u,tol:0,unit:"u",
-  ex:`Margen de contribución = ${p} − ${v} = €${cm} por unidad. Breakeven = fijos / contribución = ${fmt(F)} / ${cm} = <b>${fmt(u)} unidades</b>.`}},
+ ()=>{const R=ri(3,15)*100,m=ri(8,45),P=Math.round(R*m/1000)*10,C=R-P,who=pick(["Una cadena de ópticas","Una marca de cosmética","Una cadena de clínicas dentales","Una academia de idiomas"]);
+  return{q:`${who} factura <b>${fmt(R)} mil €</b> y sus costes totales son <b>${fmt(C)} mil €</b>. ¿Cuál es su margen operativo?`,a:P/R*100,tol:1,unit:"%",
+  ex:`Beneficio = ${fmt(R)} − ${fmt(C)} = ${fmt(P)}. Margen = ${fmt(P)} / ${fmt(R)} = <b>${fmt(P/R*100)}%</b>. Comprueba: ¿más o menos de la mitad? ${P/R<.5?"Menos":"Más"}, cuadra.`}},
+ ()=>{const p=ri(6,20),v=ri(1,p-3),cm=p-v,u=ri(2,30)*100,F=cm*u;
+  return{q:`Una plataforma cobra <b>${p} €</b> al mes por suscripción. Cada suscriptor le cuesta <b>${v} €</b> al mes y sus costes fijos son <b>${fmt(F)} €</b> al mes. ¿Cuántos suscriptores necesita para cubrir costes?`,a:u,tol:0,unit:"",
+  ex:`Margen de contribución = ${p} − ${v} = ${cm} € por suscriptor. Punto de equilibrio = fijos / contribución = ${fmt(F)} / ${cm} = <b>${fmt(u)} suscriptores</b>.`}},
  ()=>{const R1=ri(4,12)*100,m1=ri(10,30),R2=R1+ri(-2,3)*100,m2=m1+pick([-8,-6,-5,-4,-3,3,4,5]);
-  return{q:`Year 1: revenue <b>${fmt(R1)}</b>, profit <b>${fmt(R1*m1/100)}</b>. Year 2: revenue <b>${fmt(R2)}</b>, profit <b>${fmt(R2*m2/100)}</b>. By how many percentage points did the margin change?`,a:m2-m1,tol:.6,unit:"pp",
-  ex:`Margen año 1 = ${fmt(R1*m1/100)} / ${fmt(R1)} = ${m1}%. Margen año 2 = ${fmt(R2*m2/100)} / ${fmt(R2)} = ${m2}%. Cambio = <b>${m2-m1>0?"+":""}${m2-m1} puntos</b>.`}},
+  return{q:`Año 1: ingresos de <b>${fmt(R1)}</b> y beneficio de <b>${fmt(R1*m1/100)}</b>. Año 2: ingresos de <b>${fmt(R2)}</b> y beneficio de <b>${fmt(R2*m2/100)}</b>. ¿Cuántos puntos ha cambiado el margen?`,a:m2-m1,tol:.6,unit:"pp",
+  ex:`Margen del año 1 = ${fmt(R1*m1/100)} / ${fmt(R1)} = ${m1}%. Margen del año 2 = ${fmt(R2*m2/100)} / ${fmt(R2)} = ${m2}%. Cambio = <b>${m2-m1>0?"+":""}${m2-m1} puntos</b>.`}},
  ()=>{const o=ri(2,20)*20,d=pick([10,20,25,50]),x=o*(1+d/100);
-  return{q:`After a <b>${d}%</b> price increase, the price is <b>€${fmt(x)}</b>. What was the original price?`,a:o,tol:0,unit:"€",
-  ex:`Precio nuevo = original × ${1+d/100}. Original = ${fmt(x)} / ${1+d/100} = <b>€${fmt(o)}</b>. Ojo: no es restar el ${d}% al precio nuevo.`}},
+  return{q:`Después de subirlo un <b>${d}%</b>, el precio de un producto es de <b>${fmt(x)} €</b>. ¿Cuál era el precio inicial?`,a:o,tol:0,unit:"€",
+  ex:`Precio nuevo = inicial × ${fmt(1+d/100)}. Inicial = ${fmt(x)} / ${fmt(1+d/100)} = <b>${fmt(o)} €</b>. Ojo: no es restar el ${d}% al precio nuevo.`}},
  ()=>{const p=ri(5,15),v=ri(2,p-2),q=ri(2,12)*1000,F=ri(2,(p-v)*q/1000-1)*1000,pr=(p-v)*q-F;
-  return{q:`A plant sells <b>${fmt(q)}</b> units at <b>€${p}</b>. Variable cost is <b>€${v}</b> per unit and fixed costs are <b>€${fmt(F)}</b>. What is the profit?`,a:pr,tol:0,unit:"€",
-  ex:`Contribución = (${p} − ${v}) × ${fmt(q)} = €${fmt((p-v)*q)}. Menos fijos ${fmt(F)} = <b>€${fmt(pr)}</b>.`}},
+  return{q:`Una marca vende <b>${fmt(q)}</b> unidades a <b>${p} €</b>. El coste variable es de <b>${v} €</b> por unidad y los costes fijos son de <b>${fmt(F)} €</b>. ¿Cuál es el beneficio?`,a:pr,tol:0,unit:"€",
+  ex:`Contribución = (${p} − ${v}) × ${fmt(q)} = ${fmt((p-v)*q)} €. Menos fijos ${fmt(F)} = <b>${fmt(pr)} €</b>.`}},
  ()=>{const Ra=ri(3,9)*100,Rb=ri(2,8)*100,ma=ri(20,40),mb=ri(4,14),P=Ra*ma/100+Rb*mb/100;
-  return{q:`Segment A: revenue <b>${fmt(Ra)}</b>, margin <b>${ma}%</b>. Segment B: revenue <b>${fmt(Rb)}</b>, margin <b>${mb}%</b>. What is the total margin?`,a:P/(Ra+Rb)*100,tol:1,unit:"%",
-  ex:`Beneficio A = ${fmt(Ra*ma/100)}, beneficio B = ${fmt(Rb*mb/100)}, total ${fmt(P)}. Ingresos totales ${fmt(Ra+Rb)}. Margen = <b>${fmt(P/(Ra+Rb)*100)}%</b>. Si B crece más que A, este margen baja aunque ningún segmento empeore: efecto mix.`}}
-];
-
-/* ---------- generadores de nivel 2 y 3 ---------- */
-const MENTAL2=[
- ()=>{const p=pick([20,25,40,50,80,120,150,300]),u=pick([200,400,500,800,2000]),r=p*u/1000;return{q:`<b>€${fmt(r)}M</b> revenue / <b>${fmt(u)}k</b> units: price per unit`,a:p,tol:0,unit:"€",ex:`${fmt(r)}M / ${fmt(u)}k = ${fmt(r*1000)} / ${fmt(u)} = €${p}`}},
- ()=>{const p=pick([12,15,35,45,65]),n=ri(11,95)*10;return{q:`<b>${p}% of ${fmt(n)}</b>`,a:p*n/100,tol:.5,unit:"",ex:`${p}% de ${fmt(n)} = ${fmt(p*n/100)}`}},
- ()=>{const b=ri(1,9)*100,g=pick([10,20,50]),a=Math.round(b*(1+g/100)*(1+g/100));return{q:`<b>${fmt(b)}</b> grows <b>${g}%</b> two years in a row: final value`,a,tol:0,unit:"",ex:`${fmt(b)} × ${1+g/100} × ${1+g/100} = ${fmt(a)}. No es sumar ${2*g}%.`}},
- ()=>{const f=pick([[1,6],[1,7],[1,8],[1,9],[3,8],[5,8],[2,3],[5,6],[7,8],[1,12]]);return{q:`<b>${f[0]}/${f[1]}</b> as a percentage`,a:f[0]/f[1]*100,tol:1,unit:"%",ex:`${f[0]}/${f[1]} = ${fmt(f[0]/f[1]*100)}%`}}
-];
-const MENTAL3=[
- ()=>{const c=ri(11,95)/10,p=pick([15,20,25,40,45,60,120]);return{q:`<b>${c}M</b> customers × <b>€${p}</b>: revenue in € million`,a:c*p,tol:.6,unit:"€M",ex:`${c} × ${p} = €${fmt(c*p)}M`}},
- ()=>{const n=pick([4,6,8,9,12,18]);return{q:`Revenue doubles in <b>${n} years</b>: approximate annual growth`,a:72/n,tol:1.6,unit:"%",ex:`Regla del 72: 72 / ${n} ≈ ${fmt(72/n)}% al año`}},
- ()=>{const n=ri(2,40)*20,p=pick([5,15,20,25,40,60]);return{q:`<b>${fmt(p*n/100)}</b> is <b>${p}%</b> of what number?`,a:n,tol:0,unit:"",ex:`${fmt(p*n/100)} / ${p/100} = ${fmt(n)}`}}
+  return{q:`Tiendas: ingresos de <b>${fmt(Ra)}</b> y margen del <b>${ma}%</b>. Online: ingresos de <b>${fmt(Rb)}</b> y margen del <b>${mb}%</b>. ¿Cuál es el margen total?`,a:P/(Ra+Rb)*100,tol:1,unit:"%",
+  ex:`Beneficio tiendas = ${fmt(Ra*ma/100)}, beneficio online = ${fmt(Rb*mb/100)}, total ${fmt(P)}. Ingresos totales ${fmt(Ra+Rb)}. Margen = <b>${fmt(P/(Ra+Rb)*100)}%</b>. Si el online crece más que las tiendas, este margen baja aunque ningún canal empeore: efecto mix.`}}
 ];
 const QUANT2=[
- ()=>{const s=ri(2,9)*50,y=pick([2,2.5,3,4,5]),I=s*y;return{q:`An automation project costs <b>€${fmt(I)}k</b> and saves <b>€${fmt(s)}k</b> a year. Payback in years?`,a:y,tol:.1,unit:"yrs",ex:`Payback = inversión / ahorro anual = ${fmt(I)} / ${fmt(s)} = <b>${y} años</b>.`}},
- ()=>{const p=pick([5,10,20]),v=pick([2,5,10]),a=((1+p/100)*(1-v/100)-1)*100;return{q:`Price rises <b>${p}%</b> and volume falls <b>${v}%</b>. By what % does revenue change?`,a,tol:.6,unit:"%",ex:`${(1+p/100).toFixed(2)} × ${(1-v/100).toFixed(2)} = ${((1+p/100)*(1-v/100)).toFixed(3)}, es decir <b>${a>0?"+":""}${a.toFixed(1)}%</b>. No es ${p} − ${v}.`}},
- ()=>{const m=pick([5,10,20,25]),x=pick([1,2,5]);return{q:`Operating margin is <b>${m}%</b>. Price rises <b>${x}%</b> with volume and costs unchanged. By what % does profit rise?`,a:x/m*100,tol:.6,unit:"%",ex:`Todo el aumento de precio cae a beneficio: ${x} puntos sobre un margen de ${m} = <b>+${fmt(x/m*100)}%</b>. Por eso el precio es la palanca más potente.`}},
- ()=>{const r=ri(4,12)*10,h=pick([8,16,24]),o=pick([50,60,75,80]),out=Math.round(r*h*o/100);return{q:`A line is rated at <b>${r} units/hour</b> and runs <b>${h} hours</b> a day at <b>${o}% OEE</b>. Daily output?`,a:out,tol:0,unit:"u",ex:`${r} × ${h} = ${fmt(r*h)} teóricas. × ${o}% = <b>${fmt(out)} unidades</b>.`}}
+ ()=>{const s=ri(2,9)*50,y=pick([2,2.5,3,4,5]),I=s*y;return{q:`Abrir una tienda cuesta <b>${fmt(I)} mil €</b> y genera <b>${fmt(s)} mil €</b> de caja al año. ¿En cuántos años se recupera la inversión?`,a:y,tol:.1,unit:"años",ex:`Payback = inversión / caja anual = ${fmt(I)} / ${fmt(s)} = <b>${fmt(y)} años</b>.`}},
+ ()=>{const p=pick([5,10,20]),v=pick([2,5,10]),a=((1+p/100)*(1-v/100)-1)*100;return{q:`El precio sube un <b>${p}%</b> y el volumen cae un <b>${v}%</b>. ¿Cuánto cambian los ingresos, en %?`,a,tol:.6,unit:"%",ex:`${fmt(1+p/100)} × ${fmt(1-v/100)} = ${fmt((1+p/100)*(1-v/100))}, es decir, <b>${a>0?"+":""}${fmt(a)}%</b>. Aproximación rápida: ${p} − ${v} = ${p-v}%.`}},
+ ()=>{const m=pick([5,10,20,25]),x=pick([1,2,5]);return{q:`El margen operativo es del <b>${m}%</b>. El precio sube un <b>${x}%</b> sin que cambien el volumen ni los costes. ¿Cuánto sube el beneficio, en %?`,a:x/m*100,tol:.6,unit:"%",ex:`Toda la subida va a beneficio: ${x} puntos sobre un beneficio de ${m} = <b>+${fmt(x/m*100)}%</b>. Por eso el precio es la palanca más potente.`}},
+ ()=>{const p=pick([10,20,30,40]),m=pick([25,40,50,60]),n=pick([12,18,24,36]);return{q:`Un cliente paga <b>${p} €</b> al mes, con un margen del <b>${m}%</b>, y se queda de media <b>${n} meses</b>. ¿Cuánto margen deja en total?`,a:p*m/100*n,tol:.5,unit:"€",ex:`${p} × ${m}% = ${fmt(p*m/100)} € al mes × ${n} meses = <b>${fmt(p*m/100*n)} €</b>. Es el valor del cliente (LTV): compáralo siempre con lo que cuesta captarlo.`}}
 ];
 const QUANT3=[
- ()=>{const c1=ri(3,8),cut=ri(1,c1-1),c2=c1-cut,k=ri(1,5),v=ri(2,9),p=v+c1,F=c1*c2*k*100;return{q:`Price <b>€${p}</b>, variable cost <b>€${v}</b>, fixed costs <b>€${fmt(F)}</b>. You cut the price by <b>€${cut}</b>. New breakeven in units?`,a:c1*k*100,tol:0,unit:"u",ex:`Contribución nueva = ${p} − ${cut} − ${v} = €${c2}. Breakeven = ${fmt(F)} / ${c2} = <b>${fmt(c1*k*100)}</b> (antes ${fmt(c2*k*100)}).`}},
- ()=>{const Q=ri(2,10)*1000,f=ri(1,6),v=ri(2,9);return{q:`Fixed costs are <b>€${fmt(f*Q)}</b> and variable cost is <b>€${v}</b> per unit. What is the full cost per unit at <b>${fmt(Q)}</b> units?`,a:v+f,tol:0,unit:"€",ex:`Fijo por unidad = ${fmt(f*Q)} / ${fmt(Q)} = €${f}. Más variable ${v} = <b>€${v+f}</b>. A la mitad de volumen, el fijo por unidad se dobla.`}},
- ()=>{const V=ri(2,20)*10,r=pick([5,8,10,20]),X=V*r/100;return{q:`A business generates <b>€${fmt(X)}M</b> of cash a year, flat forever. At a <b>${r}%</b> discount rate, what is it worth?`,a:V,tol:.5,unit:"€M",ex:`Perpetuidad = flujo / tasa = ${fmt(X)} / ${r/100} = <b>€${fmt(V)}M</b>.`}},
- ()=>{const M=ri(4,20)*100,s=pick([10,20,25,40]),g=pick([10,25]);return{q:`The market is <b>${fmt(M)}</b> and grows <b>${g}%</b>. Our sales stay flat at <b>${fmt(M*s/100)}</b>. What is our new market share?`,a:s/(1+g/100),tol:.6,unit:"%",ex:`Mercado nuevo = ${fmt(M*(1+g/100))}. Cuota = ${fmt(M*s/100)} / ${fmt(M*(1+g/100))} = <b>${fmt(s/(1+g/100))}%</b> (antes ${s}%).`}}
+ ()=>{const c1=ri(3,8),cut=ri(1,c1-1),c2=c1-cut,k=ri(1,5),v=ri(2,9),p=v+c1,F=c1*c2*k*100;return{q:`Precio <b>${p} €</b>, coste variable <b>${v} €</b>, costes fijos <b>${fmt(F)} €</b>. Bajas el precio <b>${cut} €</b>. ¿Cuál es el nuevo punto de equilibrio, en unidades?`,a:F/c2,tol:0,unit:"u",ex:`Contribución antes = ${c1} €, punto de equilibrio ${fmt(F/c1)}. Después = ${c2} €, así que <b>${fmt(F/c2)} unidades</b>. Una bajada de ${cut} € obliga a vender un ${fmt((c1/c2-1)*100)}% más.`}},
+ ()=>{const Q=ri(2,10)*1000,f=ri(1,6),v=ri(2,9);return{q:`Los costes fijos son de <b>${fmt(f*Q)} €</b> y el coste variable es de <b>${v} €</b> por unidad. ¿Cuál es el coste total por unidad si se fabrican <b>${fmt(Q)}</b> unidades?`,a:v+f,tol:0,unit:"€",ex:`Fijo por unidad = ${fmt(f*Q)} / ${fmt(Q)} = ${f} €. Más ${v} € variables = <b>${v+f} €</b>.`}},
+ ()=>{const V=ri(2,20)*10,r=pick([5,8,10,20]),X=V*r/100;return{q:`Una empresa genera <b>${fmt(X)} M€</b> de caja al año, siempre igual. Con una tasa de descuento del <b>${r}%</b>, ¿cuánto vale?`,a:V,tol:.5,unit:"M€",ex:`Perpetuidad = caja / tasa = ${fmt(X)} / ${fmt(r/100)} = <b>${fmt(V)} M€</b>.`}},
+ ()=>{const M=ri(4,20)*100,s=pick([10,20,25,40]),g=pick([10,25]);return{q:`El mercado vale <b>${fmt(M)} M€</b> y crece un <b>${g}%</b>. Nuestras ventas se quedan en <b>${fmt(M*s/100)} M€</b>. ¿Cuál es nuestra nueva cuota de mercado?`,a:s/(1+g/100),tol:.6,unit:"%",ex:`Mercado nuevo = ${fmt(M*(1+g/100))}. Cuota = ${fmt(M*s/100)} / ${fmt(M*(1+g/100))} = <b>${fmt(s/(1+g/100))}%</b>, antes era del ${s}%. Vender lo mismo en un mercado que crece es perder cuota.`}}
 ];
+/* problemas de varios pasos, como en un caso */
 const QUANTMS=[
- ()=>{const m=pick([0.1,0.2,0.25,0.5]),c=pick([1.5,1.9,2.5,3]),F=pick([20,30,40,60]),s=pick([2,4,5,8,10]),u=F/m,U=u*100/s;return{q:`A new drink would sell at <b>$${(c+m).toFixed(2)}</b> a bottle and costs <b>$${c.toFixed(2)}</b> to make and deliver. Fixed costs are <b>$${F}M</b> a year. The market is <b>${fmt(U)}M</b> bottles a year. What market share does it need to break even?`,a:s,tol:.3,unit:"%",ex:`1) Margen por botella = $${m.toFixed(2)}. 2) Botellas para cubrir los fijos = ${F}M / ${m.toFixed(2)} = ${fmt(u)}M. 3) Cuota = ${fmt(u)} / ${fmt(U)} = <b>${s}%</b>. Añade si esa cuota es realista para un producto nuevo.`}},
- ()=>{const R=pick([800,1000,1200,2000]),up=pick([5,10]),g=R*up/200,r=pick([5,10]),net=g-r,y=pick([2,3,4,5]),I=net*y;return{q:`A client with <b>€${fmt(R)}M</b> of revenue expects a programme to lift revenue by <b>${up}%</b>, at a <b>50%</b> margin on the extra sales. It needs one-off investments of <b>€${fmt(I*.5)}M</b> in IT, <b>€${fmt(I*.3)}M</b> in training and <b>€${fmt(I*.2)}M</b> in stores, plus <b>€${r}M</b> a year of running costs. How many years until it pays back?`,a:y,tol:.1,unit:"yrs",ex:`1) Ventas extra = ${fmt(R*up/100)}M, margen extra = ${fmt(g)}M. 2) Menos ${r}M de costes anuales = ${fmt(net)}M al año. 3) Inversión total = ${fmt(I)}M. 4) ${fmt(I)} / ${fmt(net)} = <b>${y} años</b>.`}},
- ()=>{const D=pick([100,120]),L=pick([4,5]),fd=pick([30,36,45]),fe=pick([12,15,18]),md=pick([5,6]),me=pick([3,4]),od=pick([10,12]),oe=pick([5,6]),sv=fd+md+od-fe-me-oe,a=D+sv*L;return{q:`A diesel truck costs <b>€${D}k</b> and lasts <b>${L} years</b> with no resale value. Each year it costs <b>€${fd}k</b> in fuel, <b>€${md}k</b> in maintenance and <b>€${od}k</b> in other costs. An electric truck costs <b>€${fe}k</b> in energy, <b>€${me}k</b> in maintenance and <b>€${oe}k</b> in other costs. Driver cost is the same. What is the highest price for the electric truck that keeps the total cost of ownership equal?`,a,tol:0,unit:"€k",ex:`1) Ahorro anual del eléctrico = (${fd}+${md}+${od}) − (${fe}+${me}+${oe}) = ${sv}k. 2) En ${L} años = ${sv*L}k. 3) Precio máximo = ${D} + ${sv*L} = <b>€${a}k</b>. El conductor no cuenta porque cuesta lo mismo.`}}
+ ()=>{const o=pick([[6,12,10],[8,10,8],[9,15,6],[6,8,10],[10,20,5],[4,10,8],[12,20,10],[9,12,10]]),I=o[0],V=o[1],m=o[2],y=I/(V*m/100);return{q:`Abrir una tienda en Portugal cuesta <b>${I} M€</b>. Venderá <b>${V} M€</b> al año con un margen operativo del <b>${m}%</b>. ¿En cuántos años se recupera la inversión?`,a:Math.round(y*10)/10,tol:.15,unit:"años",ex:`Beneficio anual = ${V} × ${m}% = ${fmt(V*m/100)} M€. Payback = ${I} / ${fmt(V*m/100)} = <b>${fmt(y)} años</b>.`}},
+ ()=>{const o=pick([[4,1,10],[5,3,8],[6,2,12],[10,5,9],[8,2,10]]),E=o[0],Sy=o[1],k=o[2],a=k*E/(E+Sy);return{q:`Compras una empresa con un EBITDA de <b>${E} M€</b> a <b>${k} veces</b> EBITDA. Esperas <b>${Sy} M€</b> al año de sinergias. ¿A qué múltiplo sale la compra contando las sinergias?`,a:Math.round(a*10)/10,tol:.15,unit:"x",ex:`Precio = ${k} × ${E} = ${k*E} M€. Con sinergias, el EBITDA es ${E+Sy} M€. Múltiplo = ${k*E} / ${E+Sy} = <b>${fmt(a)} veces</b>.`}},
+ ()=>{const o=pick([[300,10],[180,10],[400,20],[240,20],[270,10],[450,25],[150,25]]),N=o[0],p=o[1],a=N*p/(100-p);return{q:`Una cadena tiene <b>${N}</b> tiendas en España. Quiere que Portugal sea el <b>${p}%</b> de sus tiendas totales. ¿Cuántas tiendas tiene que abrir en Portugal?`,a:Math.round(a*10)/10,tol:.6,unit:"",ex:`El total incluye las nuevas: España será el ${100-p}% del total. Portugal = ${N} × ${p} / ${100-p} = <b>${fmt(a)}</b>. Si respondes ${fmt(N*p/100)}, has calculado el ${p}% de España, no del total.`}}
 ];
-const pool=c=>{const l=lvl(c);return c==="mental"?(l===1?MENTAL:l===2?MENTAL.concat(MENTAL2,MENTAL2):MENTAL.concat(MENTAL2,MENTAL3,MENTAL3)):(l===1?QUANT:l===2?QUANT.concat(QUANT2,QUANT2,QUANTMS):QUANT.concat(QUANT2,QUANT3,QUANT3,QUANTMS,QUANTMS))};
+const pool=c=>{const l=lvl(c);if(c==="fracc")return FRACC;return c==="mental"?(l===1?MENTAL:l===2?MENTAL.concat(MENTAL2,MENTAL2):MENTAL.concat(MENTAL2,MENTAL3,MENTAL3)):(l===1?QUANT:l===2?QUANT.concat(QUANT2,QUANT2,QUANTMS):QUANT.concat(QUANT2,QUANT3,QUANT3,QUANTMS,QUANTMS))};
+
+/* ---------- generador: tabla por segmentos ---------- */
+const SEGS=[["Particulares","Empresas","Online"],["Hogar","Auto","Salud"],["Tiendas","Online","Mayorista"],["Prepago","Contrato","Empresas"],["Urbanos","Vacacionales","Gestión"]];
+const TH=`<tr><th>mil €</th><th>Ingr. A1</th><th>Benef. A1</th><th>Ingr. A2</th><th>Benef. A2</th></tr>`;
+const trow=r=>`<tr><td>${r.n}</td><td>${fmt(r.R1)}</td><td>${fmt(r.P1)}</td><td>${fmt(r.R2)}</td><td>${fmt(r.P2)}</td></tr>`;
 function genTableMix(){
   for(let k=0;k<200;k++){
     const names=pick(SEGS),rows=[{n:names[0],R1:ri(5,10)*100,m:ri(25,35)},{n:names[1],R1:ri(2,4)*100,m:ri(5,10)},{n:names[2],R1:ri(3,6)*100,m:ri(14,20)}];
@@ -291,69 +305,17 @@ function genTableMix(){
     const T={R1:0,P1:0,R2:0,P2:0};rows.forEach(r=>{T.R1+=r.R1;T.P1+=r.P1;T.R2+=r.R2;T.P2+=r.P2});
     const t1=T.P1/T.R1*100,t2=T.P2/T.R2*100,low=rows[1];
     if(t1-t2>=1.5){
-      const html=`<div class="tablewrap"><table><tr><th>€k</th><th>Rev Y1</th><th>Profit Y1</th><th>Rev Y2</th><th>Profit Y2</th></tr>${rows.map(r=>`<tr><td>${r.n}</td><td>${fmt(r.R1)}</td><td>${fmt(r.P1)}</td><td>${fmt(r.R2)}</td><td>${fmt(r.P2)}</td></tr>`).join("")}<tr><td>Total</td><td>${fmt(T.R1)}</td><td>${fmt(T.P1)}</td><td>${fmt(T.R2)}</td><td>${fmt(T.P2)}</td></tr></table></div>`;
-      const right="Mix moved to "+low.n;
+      const html=`<div class="tablewrap"><table>${TH}${rows.map(trow).join("")}<tr><td>Total</td><td>${fmt(T.R1)}</td><td>${fmt(T.P1)}</td><td>${fmt(T.R2)}</td><td>${fmt(T.P2)}</td></tr></table></div>`;
+      const right="El mix se ha movido hacia "+low.n;
       return{pre:html,qs:[
-        {q:`Total margin fell from <b>${fmt(t1)}%</b> to <b>${fmt(t2)}%</b>, yet profit rose. What explains it?`,col:1,opts:["A segment's margin fell",right,"Total revenue fell"],a:right,
+        {q:`El margen total ha caído del <b>${fmt(t1)}%</b> al <b>${fmt(t2)}%</b>, pero el beneficio ha subido. ¿Qué lo explica?`,col:1,opts:shuffle(["Ha caído el margen de un segmento",right,"Han caído los ingresos totales"]),a:right,
          ex:`Calcula el margen de cada segmento en los dos años: ${rows.map(r=>`${r.n} ${r.m}% y ${r.m}%`).join(", ")}. Ninguno cambia. Lo que cambia es el peso de ${low.n}, el de menor margen.`},
-        {q:`What is the total margin in Year 2?`,a:t2,tol:1,unit:"%",ex:`${fmt(T.P2)} / ${fmt(T.R2)} = <b>${fmt(t2)}%</b>.`}
-      ],after:`<div class="model"><h3>So what, en una frase</h3><p>"Total margin fell ${fmt(t1-t2)} points, but no segment got worse. ${low.n}, the lowest-margin segment at ${low.m}%, doubled its revenue and now weighs more in the mix. Profit still rose from ${fmt(T.P1)} to ${fmt(T.P2)}, so the question is whether that growth is worth having at this margin."</p></div>`};
+        {q:`¿Cuál es el margen total en el año 2?`,a:t2,tol:1,unit:"%",ex:`${fmt(T.P2)} / ${fmt(T.R2)} = <b>${fmt(t2)}%</b>.`}
+      ],after:`<div class="model"><h3>So what, en una frase</h3><p>«El margen total ha caído ${fmt(t1-t2)} puntos, pero ningún segmento ha empeorado. ${low.n}, el de menor margen, con un ${low.m}%, ha duplicado sus ingresos y ahora pesa más. El beneficio ha subido de ${fmt(T.P1)} a ${fmt(T.P2)}. Antes de preocuparme por el margen, miraría si ${low.n} da beneficio de verdad una vez repartidos los costes comunes.»</p></div>`};
     }
   }
   return genTable();
 }
-
-/* ---------- generador: gráficos ---------- */
-const CW=320;
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
-function svgBars(lab,val,unit){
-  const mx=Math.max(...val),bw=40,gap=(CW-lab.length*bw)/(lab.length+1);
-  return `<svg viewBox="0 0 ${CW} 170" role="img" aria-label="Bar chart">${lab.map((l,i)=>{const h=val[i]/mx*110,x=gap+i*(bw+gap);return `<rect x="${x}" y="${140-h}" width="${bw}" height="${h}" rx="6" fill="var(--accent)"/><text class="v" x="${x+bw/2}" y="${134-h}" text-anchor="middle">${unit}${val[i]}</text><text x="${x+bw/2}" y="158" text-anchor="middle">${l}</text>`}).join("")}</svg>`;
-}
-function svgCombo(rev,mar){
-  const mx=Math.max(...rev),bw=38,gap=(CW-rev.length*bw)/(rev.length+1),pts=mar.map((m,i)=>[gap+i*(bw+gap)+bw/2,26+(26-m)*2.4]);
-  return `<svg viewBox="0 0 ${CW} 200" role="img" aria-label="Bars and line chart">${rev.map((r,i)=>{const h=r/mx*80,x=gap+i*(bw+gap);return `<rect x="${x}" y="${172-h}" width="${bw}" height="${h}" rx="6" fill="var(--fill)"/><text x="${x+bw/2}" y="${188-h}" text-anchor="middle">${fmt(r)}</text><text x="${x+bw/2}" y="190" text-anchor="middle">Y${i+1}</text>`}).join("")}<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--accent)"/><text class="v" x="${p[0]}" y="${p[1]-9}" text-anchor="middle">${mar[i]}%</text>`).join("")}</svg>`;
-}
-function svgH(lab,p){
-  return `<svg viewBox="0 0 ${CW} ${lab.length*30+4}" role="img" aria-label="Horizontal bar chart">${lab.map((l,i)=>`<text x="0" y="${i*30+19}">${l}</text><rect x="128" y="${i*30+6}" width="${p[i]*3}" height="18" rx="6" fill="var(--accent)"/><text class="v" x="${133+p[i]*3}" y="${i*30+19}">${p[i]}%</text>`).join("")}</svg>`;
-}
-function genChart(){
-  const k=ri(0,2),Q="Which statement is the best takeaway for the client?";
-  if(k===0){
-    const names=shuffle(["North","South","East","West","Central"]),base=ri(8,14),d=ri(3,6),vol=ri(2,9)*100,oi=ri(0,4),rest=shuffle([base-1,base,base,base+1]);
-    const val=names.map((n,i)=>i===oi?base+d:rest.pop()),out=names[oi],pct=Math.round(d/base*100);
-    const right=`${out} is the outlier, about ${pct}% above the rest. Closing that gap comes first.`;
-    return{t:30,pre:`<div class="chart"><p class="eyebrow">Cost per pallet shipped, by warehouse (€)</p>${svgBars(names,val,"€")}</div>`,qs:[
-      {q:Q,col:1,opts:shuffle([right,`Cost per pallet ranges from €${base-1} to €${base+d} across the five warehouses.`,"The whole network is too expensive, so every warehouse needs a cost programme."]),a:right,
-       ex:`La opción del rango solo describe el gráfico. La del programa para todos generaliza: cuatro almacenes están entre €${base-1} y €${base+1}. El mensaje es la excepción y su tamaño.`},
-      {q:`${out} ships <b>${fmt(vol)}k</b> pallets a year. If it matched the average of the other four, how much would it save a year?`,a:d*vol,tol:0,unit:"€k",
-       ex:`Media de los otros cuatro = €${base}. Diferencia = €${d} por palé × ${fmt(vol)}k palés = <b>€${fmt(d*vol)}k</b> al año.`}
-    ],after:`<div class="model"><h3>So what, en 30 segundos</h3><p>"${out} costs €${base+d} per pallet against about €${base} in the other four warehouses, ${pct}% more. Matching them is worth about €${fmt(d*vol)}k a year. I'd compare its order profile and labour productivity with the best site first."</p></div>`};
-  }
-  if(k===1){
-    const R0=ri(4,8)*100,s=ri(5,10)*10,m0=ri(18,24),rev=[0,1,2,3,4].map(i=>R0+i*s),mar=[0,1,2,3,4].map(i=>m0-2*i),P0=R0*m0/100,P4=rev[4]*mar[4]/100;
-    const g=Math.round((rev[4]/R0-1)*100),pc=Math.round((P4/P0-1)*100),pt=pc>=0?(pc<3?"was flat":"rose only "+pc+"%"):"fell "+(-pc)+"%";
-    const right=`Growth is not turning into profit: revenue is up ${g}% but margin fell 8 points, so profit ${pt}.`;
-    return{t:30,pre:`<div class="chart"><p class="eyebrow">Revenue (€M, bars) and operating margin (line)</p>${svgCombo(rev,mar)}</div>`,qs:[
-      {q:Q,col:1,opts:shuffle([right,"Revenue has grown every year, so the strategy is working.","Margin is falling, so the client should cut costs across the business."]),a:right,
-       ex:`La de los ingresos mira una sola serie. La de recortar costes salta a la solución sin saber por qué cae el margen. El mensaje une las dos series y dice qué pasa con el beneficio.`},
-      {q:`What is operating profit in Year 5?`,a:P4,tol:.6,unit:"€M",ex:`${fmt(rev[4])} × ${mar[4]}% = <b>€${fmt(P4)}M</b>. En el año 1 era ${fmt(R0)} × ${m0}% = €${fmt(P0)}M.`}
-    ],after:`<div class="model"><h3>So what, en 30 segundos</h3><p>"Revenue grew ${g}% in four years, but margin fell from ${m0}% to ${mar[4]}%, so profit ${pt}, from €${fmt(P0)}M to €${fmt(P4)}M. The growth is coming at a lower margin. I'd check whether the new sales come from lower-margin customers or from price cuts."</p></div>`};
-  }
-  const sh=pick([[40,30,15,10,5],[45,25,15,10,5],[50,20,15,10,5],[38,32,14,10,6],[42,26,16,10,6]]),ca=shuffle(["Order released late","Stock not available","Picking backlog","Carrier late","Customer not ready"]);
-  let rows=ca.map((c,i)=>[c,sh[i]]);const A=rows[0][0],B=rows[1][0],sm=rows[4][0],top=sh[0]+sh[1],L=ri(4,12)*100;
-  if(lvl("graf")>1)rows=shuffle(rows.slice());
-  const right=`${A} and ${B} explain ${top}% of late deliveries. Fix those two first.`;
-  return{t:30,pre:`<div class="chart"><p class="eyebrow">Late deliveries by cause (% of total)</p>${svgH(rows.map(r=>r[0]),rows.map(r=>r[1]))}</div>`,qs:[
-    {q:Q,col:1,opts:shuffle([right,"Late deliveries have five different causes, so each one needs its own action plan.",`${sm} is where to start, because it is the smallest problem and the quickest to close.`]),a:right,
-     ex:`Cinco planes a la vez no es priorizar, y empezar por la causa más pequeña apenas mueve el total. Dos causas suman el ${top}%.`},
-    {q:`There are <b>${fmt(L)}</b> late deliveries a month. If the two largest causes were halved, how many would remain?`,a:L-L*top/200,tol:0,unit:"",
-     ex:`Las dos mayores suman ${top}% = ${fmt(L*top/100)} entregas. La mitad son ${fmt(L*top/200)}. Quedan ${fmt(L)} − ${fmt(L*top/200)} = <b>${fmt(L-L*top/200)}</b>.`}
-  ],after:`<div class="model"><h3>So what, en 30 segundos</h3><p>"Two causes, ${A.toLowerCase()} and ${B.toLowerCase()}, explain ${top}% of late deliveries. Halving them would cut late deliveries from ${fmt(L)} to ${fmt(L-L*top/200)} a month. I'd start there and leave the other three for later."</p></div>`};
-}
-
-/* ---------- generador: tabla por segmentos ---------- */
-const SEGS=[["Retail","Wholesale","Online"],["Full truckload","LTL","Warehousing"],["Pallet racking","Automation","Services"],["Domestic","Export","Aftermarket"]];
 function genTable(){
   for(let k=0;k<200;k++){
     const names=pick(SEGS),c=ri(0,2),rows=names.map((n,i)=>{
@@ -365,109 +327,107 @@ function genTable(){
     const others=rows.filter((r,i)=>i!==c);
     if(T.P2<T.P1 && others.every(o=>o.d>rows[c].d+8)){
       const cu=rows[c];
-      const html=`<div class="tablewrap"><table><tr><th>€k</th><th>Rev Y1</th><th>Profit Y1</th><th>Rev Y2</th><th>Profit Y2</th></tr>${rows.map(r=>`<tr><td>${r.n}</td><td>${fmt(r.R1)}</td><td>${fmt(r.P1)}</td><td>${fmt(r.R2)}</td><td>${fmt(r.P2)}</td></tr>`).join("")}<tr><td>Total</td><td>${fmt(T.R1)}</td><td>${fmt(T.P1)}</td><td>${fmt(T.R2)}</td><td>${fmt(T.P2)}</td></tr></table></div>`;
+      const html=`<div class="tablewrap"><table>${TH}${rows.map(trow).join("")}<tr><td>Total</td><td>${fmt(T.R1)}</td><td>${fmt(T.P1)}</td><td>${fmt(T.R2)}</td><td>${fmt(T.P2)}</td></tr></table></div>`;
       return{pre:html,qs:[
-        {q:`The client asks why profit fell from <b>${fmt(T.P1)}</b> to <b>${fmt(T.P2)}</b>. Which segment explains most of the drop?`,opts:names,a:cu.n,
+        {q:`El cliente pregunta por qué el beneficio ha caído de <b>${fmt(T.P1)}</b> a <b>${fmt(T.P2)}</b>. ¿Qué segmento explica la mayor parte de la caída?`,opts:names,a:cu.n,
          ex:`Mira la columna de beneficio, no la de ingresos. Cambio por segmento: ${rows.map(r=>`${r.n} ${r.d>0?"+":""}${fmt(r.d)}`).join(", ")}. El total cae ${fmt(T.P1-T.P2)}.`},
-        {q:`What is the operating margin of <b>${cu.n}</b> in Year 2?`,a:cu.m2,tol:1,unit:"%",
-         ex:`${fmt(cu.P2)} / ${fmt(cu.R2)} = <b>${cu.m2}%</b> (en el año 1 era ${cu.m1}%). Margen = beneficio / ingresos, nunca ingresos − beneficio.`}
-      ],after:`<div class="model"><h3>So what, en una frase</h3><p>"Profit fell by ${fmt(T.P1-T.P2)}, and ${cu.n} explains most of it: its margin dropped from ${cu.m1}% to ${cu.m2}% ${cu.R2===cu.R1?"on flat revenue":"while revenue went from "+fmt(cu.R1)+" to "+fmt(cu.R2)}. I'd look next at price and cost per unit in ${cu.n}."</p></div>`};
+        {q:`¿Cuál es el margen operativo de <b>${cu.n}</b> en el año 2?`,a:cu.m2,tol:1,unit:"%",
+         ex:`${fmt(cu.P2)} / ${fmt(cu.R2)} = <b>${cu.m2}%</b> (en el año 1 era del ${cu.m1}%). Margen = beneficio / ingresos, nunca ingresos − beneficio.`}
+      ],after:`<div class="model"><h3>So what, en una frase</h3><p>«El beneficio ha caído ${fmt(T.P1-T.P2)}, y casi todo viene de ${cu.n}: su margen ha bajado del ${cu.m1}% al ${cu.m2}% ${cu.R2===cu.R1?"con los mismos ingresos":"y sus ingresos han pasado de "+fmt(cu.R1)+" a "+fmt(cu.R2)}. Los otros segmentos están estables. Miraría precio y costes de ${cu.n} antes que nada.»</p></div>`};
     }
   }
 }
 
-/* ---------- drills abiertos ---------- */
+/* ---------- generador: gráficos ---------- */
+const CW=320;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function svgBars(lab,val,unit){
+  const mx=Math.max(...val),bw=40,gap=(CW-lab.length*bw)/(lab.length+1);
+  return `<svg viewBox="0 0 ${CW} 170" role="img" aria-label="Gráfico de barras">${lab.map((l,i)=>{const h=val[i]/mx*110,x=gap+i*(bw+gap);return `<rect x="${x}" y="${140-h}" width="${bw}" height="${h}" rx="6" fill="var(--accent)"/><text class="v" x="${x+bw/2}" y="${134-h}" text-anchor="middle">${val[i]}${unit?" "+unit:""}</text><text x="${x+bw/2}" y="158" text-anchor="middle">${l}</text>`}).join("")}</svg>`;
+}
+function svgCombo(rev,mar){
+  const mx=Math.max(...rev),bw=38,gap=(CW-rev.length*bw)/(rev.length+1),pts=mar.map((m,i)=>[gap+i*(bw+gap)+bw/2,26+(26-m)*2.4]);
+  return `<svg viewBox="0 0 ${CW} 200" role="img" aria-label="Gráfico de barras y línea">${rev.map((r,i)=>{const h=r/mx*80,x=gap+i*(bw+gap);return `<rect x="${x}" y="${172-h}" width="${bw}" height="${h}" rx="6" fill="var(--fill)"/><text x="${x+bw/2}" y="${188-h}" text-anchor="middle">${fmt(r)}</text><text x="${x+bw/2}" y="190" text-anchor="middle">A${i+1}</text>`}).join("")}<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--accent)"/><text class="v" x="${p[0]}" y="${p[1]-9}" text-anchor="middle">${mar[i]}%</text>`).join("")}</svg>`;
+}
+function svgH(lab,p){
+  return `<svg viewBox="0 0 ${CW} ${lab.length*30+4}" role="img" aria-label="Gráfico de barras horizontales">${lab.map((l,i)=>`<text x="0" y="${i*30+19}">${l}</text><rect x="150" y="${i*30+6}" width="${p[i]*2.6}" height="18" rx="6" fill="var(--accent)"/><text class="v" x="${155+p[i]*2.6}" y="${i*30+19}">${p[i]}%</text>`).join("")}</svg>`;
+}
+function genChart(){
+  const k=ri(0,2),Q="¿Qué frase es el mejor so what para el cliente?";
+  if(k===0){
+    const names=shuffle(["Buscador","Redes","TV","Comparador","Afiliados"]),base=ri(30,45),d=ri(12,25),vol=ri(2,9)*10,oi=ri(0,4),rest=shuffle([base-2,base,base,base+2]);
+    const val=names.map((n,i)=>i===oi?base+d:rest.pop()),out=names[oi],pct=Math.round(d/base*100);
+    const right=`${out} es la excepción: capta clientes un ${pct}% más caro que el resto. Lo primero es cerrar esa diferencia.`;
+    return{t:30,pre:`<div class="chart"><p class="eyebrow">Coste de captación por cliente nuevo, por canal (€)</p>${svgBars(names,val,"")}</div>`,qs:[
+      {q:Q,col:1,opts:shuffle([right,`El coste de captación va de ${base-2} a ${base+d} € según el canal.`,"La captación es cara en general: hay que recortar el presupuesto de marketing en todos los canales."]),a:right,
+       ex:`La opción del rango solo describe el gráfico. La del recorte en todos los canales generaliza: cuatro canales están entre ${base-2} y ${base+2} €. El mensaje es la excepción y su tamaño.`},
+      {q:`${out} capta <b>${fmt(vol)} mil</b> clientes al año. Si costara lo mismo que la media de los otros cuatro, ¿cuánto se ahorraría al año, en mil €?`,a:d*vol,tol:0,unit:"mil €",
+       ex:`Media de los otros cuatro = ${base} €. Diferencia = ${d} € por cliente × ${fmt(vol)} mil clientes = <b>${fmt(d*vol)} mil €</b> al año.`}
+    ],after:`<div class="model"><h3>So what, en 30 segundos</h3><p>«${out} nos cuesta ${base+d} € por cliente frente a unos ${base} € en el resto de canales, un ${pct}% más. Igualarlo vale unos ${fmt(d*vol)} mil € al año. Antes de recortar, miraría si esos clientes valen más: si se quedan más tiempo, puede compensar.»</p></div>`};
+  }
+  if(k===1){
+    const R0=ri(4,8)*100,s=ri(5,10)*10,m0=ri(18,24),rev=[0,1,2,3,4].map(i=>R0+i*s),mar=[0,1,2,3,4].map(i=>m0-2*i),P0=R0*m0/100,P4=rev[4]*mar[4]/100;
+    const g=Math.round((rev[4]/R0-1)*100),pc=Math.round((P4/P0-1)*100),pt=pc>=0?(pc<3?"está estancado":"solo ha subido un "+pc+"%"):"ha caído un "+(-pc)+"%";
+    const right=`El crecimiento no se convierte en beneficio: los ingresos suben un ${g}%, pero el margen cae 8 puntos, así que el beneficio ${pt}.`;
+    return{t:30,pre:`<div class="chart"><p class="eyebrow">Ingresos (M€, barras) y margen operativo (línea)</p>${svgCombo(rev,mar)}</div>`,qs:[
+      {q:Q,col:1,opts:shuffle([right,"Los ingresos han crecido todos los años, así que la estrategia funciona.","El margen cae, así que el cliente debe recortar costes en toda la empresa."]),a:right,
+       ex:`La de los ingresos mira una sola serie. La de recortar costes salta a la solución sin saber por qué cae el margen. El mensaje une las dos series y dice qué pasa con el beneficio.`},
+      {q:`¿Cuál es el beneficio operativo del año 5?`,a:P4,tol:.6,unit:"M€",ex:`${fmt(rev[4])} × ${mar[4]}% = <b>${fmt(P4)} M€</b>. En el año 1 era ${fmt(R0)} × ${m0}% = ${fmt(P0)} M€.`}
+    ],after:`<div class="model"><h3>So what, en 30 segundos</h3><p>«Los ingresos han crecido un ${g}% en cuatro años, pero el margen ha bajado del ${m0}% al ${mar[4]}%, así que el beneficio ${pt}, de ${fmt(P0)} a ${fmt(P4)} M€. Estamos creciendo con menos margen. Miraría si el crecimiento viene de descuentos, de clientes o canales menos rentables, o de costes que crecen más que las ventas.»</p></div>`};
+  }
+  const sh=pick([[40,30,15,10,5],[45,25,15,10,5],[50,20,15,10,5],[38,32,14,10,6],[42,26,16,10,6]]),ca=shuffle(["Precio","Oferta de la competencia","Mala cobertura","Atención al cliente","Mudanza"]);
+  let rows=ca.map((c,i)=>[c,sh[i]]);const A=rows[0][0],B=rows[1][0],sm=rows[4][0],top=sh[0]+sh[1],L=ri(4,12)*1000;
+  if(lvl("graf")>1)rows=shuffle(rows.slice());
+  const right=`${A} y ${B.toLowerCase()} explican el ${top}% de las bajas. Hay que atacar esas dos primero.`;
+  return{t:30,pre:`<div class="chart"><p class="eyebrow">Motivos de baja de los clientes de una operadora (% del total)</p>${svgH(rows.map(r=>r[0]),rows.map(r=>r[1]))}</div>`,qs:[
+    {q:Q,col:1,opts:shuffle([right,"Las bajas tienen cinco causas distintas, así que cada una necesita su propio plan.",`Hay que empezar por «${sm.toLowerCase()}», porque es el problema más pequeño y el más rápido de cerrar.`]),a:right,
+     ex:`Cinco planes a la vez no es priorizar, y empezar por la causa más pequeña apenas mueve el total. Dos causas suman el ${top}%.`},
+    {q:`La operadora tiene <b>${fmt(L)}</b> bajas al mes. Si las dos causas principales se redujeran a la mitad, ¿cuántas bajas quedarían?`,a:L-L*top/200,tol:0,unit:"",
+     ex:`Las dos mayores suman el ${top}% = ${fmt(L*top/100)} bajas. La mitad son ${fmt(L*top/200)}. Quedan ${fmt(L)} − ${fmt(L*top/200)} = <b>${fmt(L-L*top/200)}</b>.`}
+  ],after:`<div class="model"><h3>So what, en 30 segundos</h3><p>«Dos motivos, ${A.toLowerCase()} y ${B.toLowerCase()}, explican el ${top}% de las bajas. Reducirlos a la mitad bajaría las bajas de ${fmt(L)} a ${fmt(L-L*top/200)} al mes. Empezaría por ahí y dejaría el resto para después.»</p></div>`};
+}
+
+/* ---------- drills abiertos (todo el contenido está en los ficheros data-*.js) ---------- */
 const tree=(br,hyp)=>br.map(b=>`<h3>${b[0]}</h3><ul>${b[1].map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")+`<p class="hyp">${hyp}</p>`;
 const steps=(a,end)=>`<ol>${a.map(x=>`<li>${x}</li>`).join("")}</ol><p class="hyp">${end}</p>`;
-const OPEN={
-struct:[
- {tag:"Operaciones",q:"A racking manufacturer's on-time-in-full (OTIF) delivery rate fell from 94% to 81% in six months. What could explain this, and what information would you need to find the root cause?",
-  m:tree([["Is it 'in full'?",["Stockouts or production shortfalls","Picking and loading errors","Damage in transit"]],["Is it 'on time'? Plant side",["Schedule adherence in production","Dock and loading capacity","Order release and paperwork delays"]],["Is it 'on time'? Transport and customer side",["Carrier capacity and transit times","Appointment windows and site readiness","Late order changes"]],["Did the measurement change?",["OTIF definition or promised dates","Mix of customers, lanes or order sizes"]]],"My hypothesis is that the drop is concentrated in 'on time' at the plant, because a 13-point fall in six months usually follows a volume or mix change. I'd start by splitting the misses into late vs. incomplete.")},
- {tag:"Profitability",q:"A regional parcel carrier's profit fell 30% last year while revenue stayed flat. What are the main areas you would look into, and where would you start?",
-  m:tree([["Revenue: flat total can hide a worse mix",["Volume by customer type (B2C vs B2B)","Price per parcel and surcharges","Mix of zones and weights"]],["Variable costs",["Fuel and driver cost per stop","Stops per route and drop density","Subcontractor rates"]],["Fixed costs",["Hubs, fleet leases, IT","Overhead added ahead of growth that did not come"]]],"My hypothesis is that B2C grew at the expense of B2B, so revenue held but cost per stop rose. I'd start with revenue and cost per parcel by segment.")},
- {tag:"Operaciones",q:"A distribution center's cost per pallet shipped rose 18% in one year. Why?",
-  m:tree([["Volume: fewer pallets over the same fixed cost",["Throughput vs last year","Seasonality and peaks"]],["Labor",["Wage rate and overtime","Productivity: pallets per labor hour","Temps and turnover"]],["Other costs",["Rent, energy, equipment leases","Damage, rework, returns"]],["Mix",["More each or case picking vs full pallets","More SKUs, smaller orders"]]],"My hypothesis is that order profile shifted to smaller, mixed orders, which cuts pallets per labor hour. I'd start by comparing productivity and order profile year on year.")},
- {tag:"Market entry",q:"A European forklift maker is considering entering the US market. What would you look at?",
-  m:tree([["Is the market attractive?",["Size and growth by forklift class","Margins, including service and parts","Competitors and their dealer networks"]],["Can we win?",["Product fit: standards, electric vs LPG","Price position after freight and tariffs","Service coverage, which buyers weigh heavily"]],["How to enter",["Dealers, own branches, or acquisition","Import vs local assembly"]],["Economics and risk",["Investment, time to breakeven","FX, tariffs, warranty exposure"]]],"My hypothesis is that the market is attractive but the decision turns on service coverage, so entry through an acquired dealer network beats greenfield. I'd start with the competitive and channel picture.")},
- {tag:"Operaciones",q:"A consumer goods company wants to cut inventory by 25% without hurting its service level. How would you approach this, and what information would you need?",
-  m:tree([["Where is the inventory?",["Raw, WIP, finished goods","By site and by SKU class (ABC)","Slow movers and obsolete stock"]],["Cycle stock",["Batch sizes and changeover times","Order quantities and supplier minimums"]],["Safety stock",["Forecast error by SKU","Lead time length and variability","Service targets by SKU class"]],["Network and policy",["Number of stocking points","Make-to-order for the long tail"]]],"My hypothesis is that most of the excess sits in slow-moving SKUs with one-size-fits-all service targets. I'd start with an ABC split of stock vs sales.")},
- {tag:"M&A / PE",q:"A private equity fund is considering buying a cold-storage warehouse operator. How would you assess the deal?",
-  m:tree([["Market",["Demand growth for frozen and chilled","Capacity being added, occupancy trends","Customer concentration in the region"]],["Target",["Occupancy, price per pallet position, contract length","Energy cost exposure, asset age","Management and customer relationships"]],["Value creation",["Pricing and occupancy","Energy efficiency, automation","Add-on acquisitions"]],["Deal",["Price vs comparable multiples","Exit options and key risks"]]],"My hypothesis is that the deal works if contracts pass energy costs through and occupancy stays above 85%. I'd start with the contract base.")},
- {tag:"Operaciones",q:"A steel fabricator's plant runs at 95% utilization and lead times have doubled. The CEO wants to build a second plant. What factors should she consider before deciding?",
-  m:tree([["Is the demand durable?",["Order book and pipeline by customer","Cyclical peak vs structural growth"]],["Can the current plant give more?",["Bottleneck step and its OEE","Shifts, overtime, changeovers","Outsourcing non-core steps"]],["Second plant economics",["Capex, ramp-up time","Fixed cost added and breakeven volume","Location: freight and labor"]],["Alternatives and risk",["Acquire capacity, price up to manage demand","Downside if demand falls"]]],"My hypothesis is that the constraint is one bottleneck step, so debottlenecking plus a shift buys two years at a fraction of the capex. I'd start at the bottleneck.")},
- {tag:"Growth",q:"A grocery chain's online delivery business grows 40% a year but loses money on every order. What should they do?",
-  m:tree([["Revenue per order",["Basket size, delivery fee, minimum order","Supplier-funded promotions, ads"]],["Cost per order",["Picking: store vs dark store, items per hour","Last mile: drops per route, time windows","Substitutions, refunds, packaging"]],["Is the loss strategic?",["Do online customers spend more in total?","Cost of losing them to a rival"]],["Options",["Fix unit economics or cap growth","Shift to click-and-collect or partner"]]],"My hypothesis is that last-mile cost per drop is the main gap and density is the lever. I'd start with a cost-per-order waterfall.")},
- {tag:"Operaciones",q:"A manufacturer wants to cut its inbound freight spend by 10%. What are the main areas you would look into, and where would you start?",
-  m:tree([["Pay less per shipment",["Rebid lanes, consolidate carriers","Contract vs spot mix, fuel clauses"]],["Ship fewer, fuller trucks",["Load fill and cube utilization","Consolidate suppliers into milk runs","Order frequency and minimums"]],["Ship shorter or cheaper modes",["Supplier location, regional sourcing","Truck to rail or intermodal","Fewer expedites"]],["Shift who pays",["Incoterms and supplier-managed freight","Customer collection"]]],"My hypothesis is that expedites and half-empty trucks are worth more than a rate rebid. I'd start by splitting spend into rate, fill and premium freight.")},
- {tag:"Pricing",q:"A logistics provider is renewing the contract with its biggest customer, who demands a 10% price cut. How would you think about it?",
-  m:tree([["What is the customer worth?",["Share of revenue and of profit","Fixed costs it absorbs","True cost to serve"]],["How credible is the threat?",["Customer's switching cost and alternatives","Competitors' capacity and prices"]],["What can we trade?",["Longer term, volume commitments","Scope changes that cut our cost","Gain-share on efficiencies"]],["Walk-away point",["Margin floor","Plan to refill the capacity"]]],"My hypothesis is that a straight 10% cut destroys the account's margin, so the answer is a smaller cut tied to term and cost-reducing scope changes. I'd start with profit by account.")}
-],
-sizing:[
- {tag:"Logística",q:"How many parcel delivery vans operate in the Chicago metro area on a typical day?",
-  m:steps(["Population about 9.5M, so roughly 3.7M households","About 5 parcels per household per week gives 18–19M","Add about 30% for business deliveries: roughly 25M a week","Six delivery days: about 4M parcels a day","A van delivers about 200 parcels a day"],"About 20,000 vans. Sanity check: one van per 185 households feels plausible.")},
- {tag:"Retail",q:"How many pallets does a large supermarket receive per week?",
-  m:steps(["Weekly sales of a large store: about €600k","Retail value of an average mixed pallet: about €1,500","600,000 / 1,500 = 400 pallets","Fresh and bulky goods have lower value per pallet, so nudge up"],"About 400–500 pallets a week, or 15–20 trucks.")},
- {tag:"Transporte",q:"Estimate the annual fuel revenue of one large highway truck stop in the US.",
-  m:steps(["Trucks fueling per day: about 400","Gallons per fill: about 100","Price per gallon of diesel: about $4","400 × 100 × 4 = $160k a day","Open 365 days"],"About $58M a year in fuel revenue. Margin on fuel is thin; the profit is in the store and services.")},
- {tag:"Industrial",q:"How many forklifts are in use in Germany?",
-  m:steps(["Workers in manufacturing: about 8M","Workers in wholesale, logistics and large retail: about 3M","Total 11M in forklift-using sectors","Roughly one forklift per 10 of those workers"],"About 1.1M forklifts. Cross-check: a 7-year life implies about 150k sold a year.")},
- {tag:"Energía",q:"Estimate the annual market for home EV chargers in the Netherlands, in euros.",
-  m:steps(["New cars sold per year: about 370k","Electric share: about 35%, so 130k","Buyers with private parking who install a charger: about 60%, so 78k","Price installed: about €1,200"],"About €95M a year. Replacements and second chargers add little for now.")},
- {tag:"Grocery",q:"How many online grocery orders does one leading chain deliver per week in the Madrid metro area?",
-  m:steps(["Population about 6.7M, so about 2.6M households","Households that buy groceries online regularly: about 10%, so 260k","Share of the leading chain: about 25%, so 65k","Order frequency: one every two weeks"],"About 32,000 orders a week, or about 4,600 a day.")}
-],
-synth:[
- {tag:"Operaciones",q:"CEO question: should we build a second plant? Findings: demand grows 8% a year; the plant runs at 95% utilization; a third shift adds 20% capacity for €2M a year; a new plant costs €60M and takes 3 years.",
-  m:`<p>"No, not yet. Add a third shift now. First, it gives 20% more capacity, which covers about two years of 8% growth. Second, it costs €2M a year against €60M of capex. Third, a new plant would not help for three years anyway. As a next step, I'd confirm the demand outlook and set the trigger point for the plant decision in 12 months."</p>`},
- {tag:"Profitability",q:"CEO question: should we exit Wholesale? Findings: Wholesale margin fell from 14% to 6%; it absorbs €3M of shared fixed costs; two customers are 70% of its revenue and both asked for discounts.",
-  m:`<p>"No, don't exit, but renegotiate. Wholesale still earns 6% and covers €3M of fixed costs that would fall on the other segments. The margin drop comes from two customers, so the fix is specific: reset terms with them and set a walk-away margin. If they refuse, shrink Wholesale to the profitable accounts. Next step: profit by customer."</p>`},
- {tag:"Operaciones",q:"COO question: should we outsource our truck fleet to a 3PL? Findings: own fleet costs €1.90 per km at 62% utilization; the 3PL quotes €1.60; 3PL OTIF is 92% vs our 96%; our trucks are 9 years old.",
-  m:`<p>"Yes, outsource, with service guarantees. It saves about 16% per km, and the fleet needs replacing soon, so we avoid that capex. The risk is service: 92% against our 96%. I'd write OTIF penalties into the contract and keep a small own fleet for critical customers during the first year."</p>`},
- {tag:"Pricing",q:"CEO question: should we raise prices 5%? Findings: we expect to lose 3% of volume; our margin is 20%; the main competitor raised prices 4% last month.",
-  m:`<p>"Yes, raise prices 5%. Revenue rises about 2% and, at a 20% margin, profit rises roughly 20% even after the volume loss. The competitor already moved, which lowers the risk of losing share. I'd roll it out by segment and watch the most price-sensitive accounts for the first quarter."</p>`},
- {tag:"Supply chain",q:"CFO question: can we cut inventory? Findings: stock is €12M; service level is 99.2% against a 97% target; 40% of SKUs make 5% of sales.",
-  m:`<p>"Yes, by €2–3M without missing the target. We are over-serving: 99.2% against 97%. And the excess is concentrated: 40% of SKUs bring only 5% of sales. I'd lower safety stock on those slow movers first and move the slowest to make-to-order. Next step: an SKU-level stock versus sales cut."</p>`},
- {tag:"M&A",q:"Board question: should we buy a smaller competitor for €40M? Findings: it earns €4M EBITDA; we estimate €3M of annual cost synergies from merging two warehouses; its top customer, 30% of sales, has a contract ending in 6 months.",
-  m:`<p>"Yes, if the top customer renews. At 10 times EBITDA the price is full, but €3M of synergies bring it under 6 times. The risk is the customer that makes 30% of sales. I'd make the deal conditional on that renewal, or price that risk in. Next step: speak with that customer during due diligence."</p>`}
-],
-brain:[
- {tag:"Operaciones",q:"How could a warehouse reduce its dock-to-stock time?",
-  m:tree([["Before the truck arrives",["Advance ship notices, appointment scheduling","Supplier labeling and pallet standards"]],["At the dock",["Staging layout, door assignment near put-away zone","Cross-dock fast movers","Scan on receipt instead of paper checks"]],["Put-away",["Directed put-away by the WMS","Slotting, interleaving with picks","Equipment and labor at peak hours"]],["Management",["Measure by supplier, penalize non-compliance"]]],"Lead with the bucket you'd prioritize: here, receiving checks and appointment scheduling usually give the fastest gain.")},
- {tag:"Transporte",q:"How could a trucking company reduce empty miles?",
-  m:tree([["Find backhauls",["Load boards and brokers","Contracted return lanes with shippers","Partner with carriers on mirror lanes"]],["Plan better",["Route optimization, triangular routes","Flexible pickup windows","Network design: relocate depots"]],["Commercial",["Price backhaul lanes to fill","Target customers in destination areas"]],["Assets",["Trailer pools, drop-and-hook","Equipment that fits more freight types"]]],"Group first, then list. The interviewer scores the buckets more than the count.")},
- {tag:"Retail",q:"How could a DIY retailer raise revenue per store without opening new stores?",
-  m:tree([["More customers",["Local marketing, trade accounts","Longer hours, click-and-collect"]],["More per visit",["Project bundles, cross-merchandising","Services: installation, tool rental, cutting"]],["Better price and mix",["Private label trade-up","Fewer blanket promotions"]],["More from the box",["Space reallocation to high-margin categories","Use the store as an online fulfilment point"]]],"A formula gives you the buckets: customers × visits × basket × price.")},
- {tag:"Operaciones",q:"How could a distribution center reduce picking errors?",
-  m:tree([["Process",["Scan confirmation at pick and pack","Check weighing, sample audits","Simpler pick paths"]],["Layout and product",["Separate look-alike SKUs","Clear labels and location codes","Pack sizes that match order units"]],["Technology",["Pick-to-light, voice, RF","WMS rules for substitutions"]],["People",["Training, error feedback per picker","Incentives on accuracy, not only speed","Lower overtime and turnover"]]],"Process, layout, technology, people works for most 'reduce errors' questions.")},
- {tag:"Supply chain",q:"What are the risks of single-sourcing a critical component, and how would you mitigate them?",
-  m:tree([["Supply risks",["Plant outage, quality failure","Capacity limits when we grow","Logistics disruption"]],["Commercial risks",["Price leverage of the supplier","Supplier's financial health or change of owner"]],["Mitigation: reduce exposure",["Qualify a second source, even at 20% share","Dual tooling, design alternatives"]],["Mitigation: absorb the shock",["Safety stock, supplier-held inventory","Contract terms, audits, early-warning KPIs"]]],"Two-part questions need two-part structures: risks first, then mitigations mapped to them.")}
-]};
-/* banco ampliado: se carga de los ficheros data-*.js y se ordena por nivel */
+const voc=v=>v?`<p class="small" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-family:var(--body);font-size:14px"><b>En inglés:</b> ${v}</p>`:"";
 const D=window.DATA||{};
-const L2TAG=/Market entry|M&A|Pricing|Growth/;
-["struct","synth","brain"].forEach(k=>OPEN[k].forEach(x=>x.l=L2TAG.test(x.tag)?2:1));
 const kv=s=>s.split("|").map(b=>{const i=b.indexOf(":");return[b.slice(0,i).trim(),b.slice(i+1).split(";").map(t=>t.trim())]});
-(D.struct||[]).forEach(a=>OPEN.struct.push({l:a[0],tag:a[1],q:a[2],m:tree(kv(a[3]),a[4])}));
-(D.brain||[]).forEach(a=>OPEN.brain.push({l:a[0],tag:a[1],q:a[2],m:tree(kv(a[3]),a[4])}));
-(D.synth||[]).forEach(a=>OPEN.synth.push({l:a[0],tag:a[1],q:a[2],m:`<p>"${a[3]}"</p>`}));
-if(D.sizing)OPEN.sizing=D.sizing.map(a=>({l:a[0],tag:a[1],q:a[2],m:steps(a[3].split(";").map(t=>t.trim()),a[4])+(a[5]?`<p class="hyp" style="font-style:normal"><b>Dato real:</b> ${a[5]}</p>`:`<p class="hyp" style="font-style:normal">Sin cifra pública verificada. Aquí se puntúa la lógica y el orden de magnitud.</p>`)}));
-else OPEN.sizing.forEach(x=>x.l=1);
-const PRE={struct:"st",sizing:"sz",synth:"sy",brain:"br"};
+const OPEN={struct:[],sizing:[],synth:[],brain:[]};
+(D.struct||[]).forEach(a=>OPEN.struct.push({l:a[0],tag:a[1],q:a[2],m:tree(kv(a[3]),a[4])+voc(a[5])}));
+(D.brain||[]).forEach(a=>OPEN.brain.push({l:a[0],tag:a[1],q:a[2],m:tree(kv(a[3]),a[4])+voc(a[5])}));
+(D.synth||[]).forEach(a=>OPEN.synth.push({l:a[0],tag:a[1],q:a[2],m:`<p>«${a[3]}»</p>`+voc(a[4])}));
+(D.sizing||[]).forEach(a=>OPEN.sizing.push({l:a[0],tag:a[1],q:a[2],m:steps(a[3].split(";").map(t=>t.trim()),a[4])+(a[5]?`<p class="hyp" style="font-style:normal"><b>Referencia:</b> ${a[5]}</p>`:`<p class="hyp" style="font-style:normal">No hay una cifra pública que dar por buena: se puntúan la lógica y el orden de magnitud.</p>`)+voc(a[6])}));
+/* los identificadores llevan "2" para no mezclarse con lo marcado en la versión en inglés */
+const PRE={struct:"e2-",sizing:"z2-",synth:"y2-",brain:"b2-"};
 Object.keys(OPEN).forEach(k=>{OPEN[k].forEach((x,i)=>x.id=PRE[k]+i);OPEN[k].sort((a,b)=>a.l-b.l)});
+const CASOS=(D.casos||[]);
 const TOTAL=Object.keys(OPEN).reduce((n,k)=>n+OPEN[k].length,0);
 const nextOf=k=>OPEN[k].find(x=>!S.done[x.id]);
 const leftOf=k=>OPEN[k].filter(x=>!S.done[x.id]).length;
 
 /* ---------- teoría ---------- */
 const TEORIA=[
- ["La cascada del P&L",`<p>Ingresos − costes variables (COGS) = <b>margen bruto</b>. Menos gastos operativos (opex) = <b>EBITDA</b>. Menos amortización = <b>EBIT</b> (operating profit). Menos intereses e impuestos = <b>beneficio neto</b>.</p><div class="ex">Puesto de churros: vende 300, harina y aceite 120 → margen bruto 180. Alquiler y sueldo 100 → beneficio 80.</div><p>Beneficio nunca es ingresos, y costes nunca es beneficio. Si restas ingresos − beneficio, lo que obtienes son los costes.</p>`],
- ["Márgenes",`<p>Margen = beneficio / ingresos, en %. Gross margin usa el margen bruto; operating margin usa el beneficio operativo.</p><div class="ex">80 / 300 = 27%. Comprobación rápida: el 10% de 300 es 30; 80 son algo menos de tres veces 30, luego algo menos del 30%.</div><p>Antes de decir el número, pregúntate si es más o menos que la mitad.</p>`],
- ["Fijos, variables y breakeven",`<p>Los variables suben con cada unidad; los fijos se pagan vendas o no. Margen de contribución = precio − coste variable por unidad.</p><div class="ex">Churro a 2 €, coste variable 0,80 € → contribución 1,20 €. Fijos 600 € → breakeven = 600 / 1,20 = 500 churros.</div>`],
- ["Apalancamiento operativo",`<p>Si el volumen sube, los fijos se reparten entre más unidades y el margen sube. Si baja, pasa lo contrario, y rápido.</p><div class="ex">Ventas 300, variables 120, fijos 100 → 27%. Ventas 600, variables 240, fijos 100 → 260 / 600 = 43%.</div><p>Por eso una caída de ventas pequeña puede hundir el margen de un segmento con muchos fijos.</p>`],
- ["Like-for-like",`<p>LFL compara solo las tiendas que ya existían hace un año. Separa el crecimiento real del que viene de abrir tiendas.</p><p>Si el total crece pero el LFL cae, piensa en canibalización, competencia local o precio. Diagnostica antes de proponer cerrar nada.</p>`],
- ["Efecto mix",`<p>El margen total es la media ponderada de los segmentos. Si crece el segmento de menor margen, el total baja aunque ningún segmento empeore.</p><div class="ex">A: 600 al 30% → 180. B: 400 al 10% → 40. Total 220 / 1.000 = 22%. Si B pasa a 800: 260 / 1.400 = 18,6%.</div>`],
- ["Leer una tabla en 5 pasos",`<p>1. Repite la pregunta del cliente. 2. Mira los totales: ¿qué cambió? 3. Busca la fila que explica el cambio, en la columna que responde a la pregunta. 4. Calcula el margen de esa fila. 5. Di el so what en una frase y qué mirarías después.</p>`],
- ["Abrir una estructura",`<p>3 o 4 ramas que no se solapen y que cubran el problema. Ingresos y costes, no solo costes. Dos o tres sub-puntos por rama.</p><p>Cierra siempre con: <i>"My hypothesis is… so I'd start with…"</i>. Objetivo: menos de 2 minutos.</p>`]
+ ["Cómo es un caso, paso a paso",`<p>Un caso dura 30-40 minutos. Siempre el mismo orden:</p><ol><li><b>Escuchar y tomar notas</b> (1-2 min): cliente, problema, cifras.</li><li><b>Reformular</b> (30 s): «Para asegurarme de que lo he entendido: [cliente] quiere [decisión] porque [contexto]. ¿Es así?».</li><li><b>Preguntas de aclaración</b> (1-2 min): 2 o 3. El objetivo, el contexto («¿qué ha cambiado?», «¿por qué ahora?») y alguna definición.</li><li><b>Pedir tiempo y estructurar</b> (1-2 min, nunca más de 2): «¿Me das un minuto para organizar mis ideas?».</li><li><b>Presentar la estructura</b> (1-2 min): primero las ramas, luego 2-3 puntos en cada una, y cierras con la hipótesis y por dónde empezarías.</li><li><b>Análisis</b> (20-25 min): pides datos rama por rama. Después de cada dato: «esto significa que… así que ahora miraría…».</li><li><b>Brainstorming</b> (si lo hay): también con cubos.</li><li><b>Recomendación</b> (1-2 min): respuesta → 2-3 razones con números → riesgos → siguientes pasos.</li></ol><div class="ex">El árbol se presenta <b>antes</b> de pedir ningún dato. Las preguntas del árbol no se le hacen al entrevistador: son lo que vas a analizar.</div>`],
+ ["Dos formatos: lo llevas tú o te lo llevan",`<p><b>Lo llevas tú</b> (BCG y Bain, normalmente): decides qué rama mirar y pides los datos. Hay que llevar el hilo y decir en cada paso adónde vas.</p><p><b>Dirigido por el entrevistador</b> (McKinsey): te hace 3-5 preguntas concretas en orden: estructura, gráfico o tabla, cálculo, brainstorming y recomendación. Los pasos son los mismos; el orden lo marca él.</p><p>En Madrid, según cuentan los candidatos, se mezclan preguntas personales con el caso y hay mucho cálculo mental. Algunas preguntas pueden ser en inglés.</p>`],
+ ["El objetivo: para qué sirve",`<p>Si el enunciado no lo dice, pregúntalo: «¿Qué quiere conseguir el cliente? ¿Hay una cifra o un plazo?». Si lo dice, confírmalo en voz alta.</p><p>Se usa dos veces: al principio, para decidir qué ramas importan, y al final, como criterio de la recomendación.</p><div class="ex">«El objetivo era que Portugal fuera el 10% de las ventas en 5 años. Con 33 tiendas llegamos, así que <b>sí</b>.» Sin el objetivo, la recomendación es una opinión.</div>`],
+ ["Tipos de caso",`<ol><li><b>Profitability</b>: el beneficio ha caído. ¿Por qué?</li><li><b>Market entry</b>: ¿entramos en un país, segmento, canal o producto?</li><li><b>Market sizing</b>: ¿cuánto vale un mercado? A menudo es una pieza dentro de otro caso.</li><li><b>M&A / private equity</b>: ¿compramos esta empresa?</li><li><b>Growth</b>: ¿cómo crecemos? Las opciones las pones tú.</li><li><b>Lanzamiento y pricing</b>: ¿lanzamos esto y a qué precio?</li><li><b>Costes y operaciones</b>: recortar costes, eliminar cuellos de botella.</li><li><b>Respuesta competitiva</b>: ha entrado un rival o ha bajado precios. ¿Qué hacemos?</li></ol>`],
+ ["Profitability",`<p>Beneficio = ingresos − costes. Ingresos = precio × volumen. Costes = fijos + variables (coste por unidad × volumen).</p><ul><li>Pregunta primero «¿qué ha cambiado?» y si el problema es de ingresos, de costes o de los dos.</li><li>Parte cada partida en <b>precio × cantidad</b> para ver si ha subido la tarifa o el consumo.</li><li>Clasifica bien: «si mañana viene un cliente más, ¿este coste sube?». Si no sube, es fijo.</li><li><b>Dimensiona</b>: si el margen era del 15% y el beneficio cae un 20%, los costes han subido unos 3 puntos sobre ingresos. Buscas una o dos partidas grandes, no muchas pequeñas.</li></ul>`],
+ ["Market entry",`<p><b>Paso 0:</b> el objetivo y el criterio de éxito.</p><ol><li><b>¿El mercado es atractivo?</b> Tamaño, crecimiento, rentabilidad del sector, segmentos y tendencias, regulación.</li><li><b>¿Podemos ganar?</b> Competencia y cómo reaccionaría, barreras de entrada, qué valora el cliente, nuestra ventaja y si se puede trasladar.</li><li><b>¿Nos sale a cuenta?</b> Inversión (capex), ingresos esperados, margen, payback, coste de oportunidad.</li><li><b>¿Cómo entramos?</b> Orgánico (control, lento), adquisición (rápido, caro), socio (riesgo compartido, menos control). Dónde y cuándo, y si se hace un piloto.</li></ol><p>Al final, siempre riesgos y cómo mitigarlos.</p><div class="ex"><b>A medida:</b> pregúntate qué hace ganar en este sector (en supermercados, escala y logística; en software, producto y canal) y escribe 2-3 preguntas de cada rama con el nombre del cliente y del mercado.</div>`],
+ ["M&A y private equity",`<ol><li><b>Mercado</b>: crecimiento, competencia, tendencias.</li><li><b>Empresa</b>: ingresos y margen, clientes, equipo, riesgos.</li><li><b>Valor y sinergias</b>: precio frente al EBITDA (múltiplo); sinergias de costes (más creíbles) y de ingresos (más dudosas).</li><li><b>Riesgos y salida</b>: integración, cultura, a quién vender.</li></ol><div class="ex">Múltiplo con sinergias = precio / (EBITDA + sinergias). Ejemplo: 40 M€ por 4 M€ de EBITDA = 10 veces; con 3 M€ de sinergias, 40 / 7 ≈ 5,7 veces. Un fondo quiere multiplicar por 2-3 lo invertido en unos 5 años.</div>`],
+ ["Pricing",`<p>Tres formas de fijar un precio: por <b>coste</b> (coste + margen), por <b>competencia</b> (precios de los demás) y por <b>valor</b> (lo que el cliente gana o ahorra). En un caso, mira las tres y ve a la de valor.</p><div class="ex">¿Cuántos clientes puedes perder si subes el precio? Pérdida máxima = 1 − precio viejo / precio nuevo. De 8,99 a 10,99 €: 1 − 8,99 / 10,99 ≈ 18%.</div><p>Si el margen es del 10% y subes el precio un 1% sin perder volumen, el beneficio sube un 10%. Por eso el precio es la palanca más potente.</p>`],
+ ["Growth",`<p>Cuando el mercado no crece, solo hay cuatro caminos: <b>quitar cuota</b>, <b>subir el precio medio</b> (gamas premium, servicios), <b>ir a otro mercado</b> (países, clientes, canales) o <b>comprar</b>.</p><p>En «duplicar ventas en X años», calcula primero cuánto dan las palancas actuales y luego cuánto falta: el hueco es lo que hay que cubrir con palancas nuevas.</p>`],
+ ["Market sizing",`<ol><li>Di el enfoque antes de calcular: de arriba abajo (población → % que compra → cantidad → precio) o de abajo arriba (oferta: tiendas, máquinas, horas).</li><li>Supuestos redondos y dichos en voz alta.</li><li>Comprobación de sentido al final: por habitante, por hogar o comparado con algo conocido.</li></ol><div class="ex">Anclas de España: unos 49 millones de habitantes, unos 19 millones de hogares, unos 320.000 nacimientos al año. La Comunidad de Madrid tiene unos 7 millones de habitantes.</div>`],
+ ["Fracciones de memoria",`<div class="ex">1/2 = 50% · 1/3 = 33,3% · 2/3 = 66,7% · 1/4 = 25% · 3/4 = 75% · 1/5 = 20%<br>1/6 = 16,7% · 5/6 = 83,3% · 1/7 = 14,3% · 2/7 = 28,6% · 3/7 = 42,9%<br>1/8 = 12,5% · 3/8 = 37,5% · 5/8 = 62,5% · 7/8 = 87,5%<br>1/9 = 11,1% · 1/11 = 9,1% · 1/12 = 8,3%</div><p>Sirven en las dos direcciones: 12,5% de 480 es 480 / 8 = 60.</p>`],
+ ["El X% del total (la trampa de las 33 tiendas)",`<p>Si el objetivo es que algo nuevo sea el X% del total, y el total incluye lo nuevo, divide entre lo que queda (100 − X), no entre 100.</p><div class="ex">300 tiendas en España. Portugal tiene que ser el 10% del total. España será el 90%: Portugal = 300 × 10 / 90 = <b>33 tiendas</b>. Si abres 30, Portugal es 30 / 330 = 9,1%.</div>`],
+ ["La cascada del P&L",`<p>Ingresos − costes variables (coste de ventas) = <b>margen bruto</b>. Menos gastos operativos (opex) = <b>EBITDA</b>. Menos amortización = <b>EBIT</b> (beneficio operativo). Menos intereses e impuestos = <b>beneficio neto</b>.</p><p><b>Capex</b> es la inversión en cosas que duran años (locales, máquinas, reformas). No va entero a la cuenta de resultados del año: se reparte como amortización. <b>Opex</b> son los gastos del día a día (sueldos, alquiler, luz).</p><div class="ex">Puesto de churros: vende 300, harina y aceite 120 → margen bruto 180. Sueldos y alquiler 100 → EBITDA 80. Amortización de la freidora 10 → EBIT 70.</div>`],
+ ["Márgenes",`<p>Margen = beneficio / ingresos, en %. El margen bruto usa el margen bruto; el operativo, el beneficio operativo.</p><div class="ex">80 / 300 = 27%. Comprobación rápida: el 10% de 300 es 30, así que 80 es algo menos de 3 veces eso.</div><p>Una variación lleva signo (+10%, −8%). Un margen positivo no lleva «más»: es «un margen del 15%». Uno negativo, «−5%» o «margen negativo del 5%».</p>`],
+ ["Fijos, variables y punto de equilibrio",`<p>Los variables suben con cada unidad; los fijos se pagan vendas o no. Margen de contribución = precio − coste variable por unidad.</p><div class="ex">Churro a 2 €, coste variable 0,80 € → contribución 1,20 €. Fijos de 600 € al mes → punto de equilibrio = 600 / 1,20 = 500 churros.</div>`],
+ ["Apalancamiento operativo",`<p>Si el volumen sube, los fijos se reparten entre más unidades y el margen sube. Si baja, pasa lo contrario, y deprisa.</p><div class="ex">Ventas 300, variables 120, fijos 100 → beneficio 80 (27%). Ventas −20%: 240 − 96 − 100 = 44 (18%). Las ventas caen un 20% y el beneficio, un 45%.</div>`],
+ ["Ventas en tiendas comparables (like-for-like)",`<p>Compara solo las tiendas que ya existían hace un año. Separa el crecimiento real del que viene de abrir tiendas.</p><p>Si el total crece pero las comparables caen, piensa en canibalización o en que el concepto se está agotando.</p>`],
+ ["Efecto mix",`<p>El margen total es la media ponderada de los segmentos. Si crece el segmento de menor margen, el total baja aunque ningún segmento empeore.</p><div class="ex">A: 600 al 30% → 180. B: 200 al 10% → 20. Total 25%. Si B se duplica: 180 + 40 = 220 / 1.000 = 22%. Nadie ha empeorado y el margen cae 3 puntos.</div>`],
+ ["Leer una tabla en 5 pasos",`<p>1. Repite la pregunta del cliente. 2. Mira los totales: ¿qué ha cambiado? 3. Busca la fila que explica el cambio, en la columna que responde a la pregunta. 4. Calcula lo justo (márgenes, variaciones). 5. Di el so what: qué significa y qué mirarías después.</p>`],
+ ["Abrir una estructura",`<p>3 o 4 ramas que no se solapen y que cubran el problema. Ingresos y costes, no solo costes. Dos o tres puntos por rama, propios de este cliente.</p><p>Antes de cerrar el árbol: «¿qué pasa antes y después de esto?» y «¿esta rama podría causar lo que nos cuentan?».</p><p>Cierra siempre con: <i>«Mi hipótesis es… porque… Empezaría mirando…»</i>. Una sola hipótesis, que se pueda comprobar con un dato.</p>`]
 ];
 
 /* ---------- vistas ---------- */
@@ -482,7 +442,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["ho
 function plan(){
   const t=today();if(S.plan&&S.plan.d===t)return S.plan;
   const idx=Math.floor(new Date(t+"T12:00:00").getTime()/864e5);
-  const items=[{c:["mental","quant","tabla","graf"][idx%4]}];
+  const items=[{c:["mental","fracc","quant","tabla","graf"][idx%5]}];
   ["struct","sizing","synth","brain"].map(k=>[k,leftOf(k)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(x=>items.push({c:x[0],id:nextOf(x[0]).id}));
   S.plan={d:t,items};save();return S.plan;
 }
@@ -520,13 +480,13 @@ function vHoy(){
   };
 }
 function vDrills(){
-  main.innerHTML=`<div><p class="eyebrow">8 categorías</p><h1>Drills</h1></div>`+CATS.map((c,i)=>{
+  main.innerHTML=`<div><p class="eyebrow">${CATS.length} categorías</p><h1>Drills</h1></div>`+CATS.map((c,i)=>{
     const s=S.stats[c.id];
     return `<button class="item ${s?"done":""}" data-c="${c.id}"><span class="no">${String(i+1).padStart(2,"0")}</span><span class="tx"><b>${c.n}</b><span>${c.d}</span></span><span class="st">${s?Math.round(s.sum/s.n*100)+"%":""}</span></button>`}).join("");
   main.querySelectorAll(".item").forEach(b=>b.onclick=()=>startCat(b.dataset.c));
 }
 function vTeoria(){
-  main.innerHTML=`<div><p class="eyebrow">Lo mínimo, con el puesto de churros</p><h1>Teoría</h1></div>`+TEORIA.map(t=>`<details><summary>${t[0]}</summary><div class="body">${t[1]}</div></details>`).join("");
+  main.innerHTML=`<div><p class="eyebrow">Tu chuleta: repásala 2-3 min cada día</p><h1>Teoría</h1></div>`+TEORIA.map(t=>`<details><summary>${t[0]}</summary><div class="body">${t[1]}</div></details>`).join("");
 }
 
 /* ---------- arranque de categorías ---------- */
@@ -536,6 +496,7 @@ function startCat(id){
   if(c.kind==="set"){const P=pool("quant");return runSet(c,{qs:Array.from({length:5},()=>pick(P)())})}
   if(c.kind==="chart")return runSet(c,genChart());
   if(c.kind==="table")return runSet(c,lvl("tabla")>1&&Math.random()<.5?genTableMix():genTable());
+  if(c.kind==="case")return vCasos(c);
   vList(c);
 }
 function vList(c){
@@ -558,7 +519,7 @@ function runSprint(c){
   <p class="q" id="qt"></p>
   <form id="f" class="ansrow"><input class="num" id="ans" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta"><span class="unit" id="un"></span><button class="btn" style="width:auto" type="submit">OK</button></form>
   <div class="fb" id="fb">Responde y pulsa OK. Los porcentajes valen con ±1 punto.</div>`;
-  const P=pool("mental");const next=()=>{R.cur=pick(P)();$("#qt").innerHTML=R.cur.q;$("#un").textContent=R.cur.unit;$("#ans").value=""};
+  const P=pool(c.id);const next=()=>{R.cur=pick(P)();$("#qt").innerHTML=R.cur.q;$("#un").textContent=R.cur.unit;$("#ans").value=""};
   next();$("#ans").focus();
   $("#bk").onclick=()=>show("drills");
   $("#f").onsubmit=e=>{
@@ -610,7 +571,7 @@ function runOpen(c,it){
   <p class="eyebrow">${c.n} · ${it.tag}</p>
   <p class="q">${it.q}</p>
   <div class="clock" id="cl"><span id="ck">0:00</span><div class="bar"><i id="cb"></i></div><span class="small muted">de ${mmss(c.t)}</span></div>
-  <textarea id="resp" placeholder="Responde en inglés. Si lo dices en voz alta, apunta aquí solo los titulares."></textarea>
+  <textarea id="resp" placeholder="Respóndelo en voz alta, como en la entrevista, y apunta aquí solo los titulares."></textarea>
   <button class="btn" id="rv">Ver respuesta modelo</button>
   <div id="after" hidden style="display:none;flex-direction:column;gap:14px">
     <div class="model">${it.m}</div>
@@ -626,6 +587,65 @@ function runOpen(c,it){
     const nx=nextOf(c.id)||OPEN[c.id][0];
     result(c,`<h2>${["","Flojo","Regular","Bien"][r]}</h2><p class="muted">Tiempo: ${mmss(used)} de ${mmss(c.t)}${used>c.t?". Te has pasado: la próxima, más corto":""}</p>`,()=>runOpen(c,nx),"Siguiente drill");
   });
+}
+
+/* ---------- casos completos ---------- */
+const RATE=["","Flojo","Regular","Bien"];
+function vCasos(c){
+  stop();setTab("drills");
+  main.innerHTML=`<button class="back" id="bk">← Drills</button><div><p class="eyebrow">${CASOS.filter(x=>S.done["c2-"+x.id]).length} de ${CASOS.length} hechos · 30-40 min cada uno</p><h1>${c.n}</h1></div>
+  <p class="small muted">Hazlo como en la entrevista: en voz alta, con papel y con el cronómetro de cada paso. No mires la respuesta modelo hasta haber contestado.</p>`+
+  CASOS.map((x,i)=>{const d=S.done["c2-"+x.id];return `<button class="item ${d?"done":""}" data-i="${i}"><span class="no">${i+1}</span><span class="tx"><b>${esc(x.tit)}</b><span>${x.tipo} · ${x.fmt}</span></span><span class="st">${d?RATE[d]:""}</span></button>`}).join("");
+  $("#bk").onclick=()=>show("drills");
+  main.querySelectorAll(".item").forEach(b=>b.onclick=()=>runCase(c,CASOS[+b.dataset.i]));
+  main.scrollTop=0;
+}
+function runCase(c,cs){
+  stop();setTab("drills");let i=0;const sc=[],miss=[],tStart=Date.now();
+  const known=()=>{const a=cs.pasos.find(p=>p.k==="aclar");return `<details><summary>Enunciado${a&&i>0?" y respuestas del entrevistador":""}</summary><div class="body"><p>${cs.enun}</p>${a&&i>0?a.r:""}</div></details>`};
+  const clock=t=>`<div class="clock" id="cl"><span id="ck">0:00</span><div class="bar"><i id="cb"></i></div><span class="small muted">de ${mmss(t)}</span></div>`;
+  const runClock=t=>{const t0=Date.now();tick=setInterval(()=>{const x=(Date.now()-t0)/1000;const ck=$("#ck");if(!ck)return;ck.textContent=mmss(x);$("#cb").style.width=Math.min(100,x/t*100)+"%";$("#cl").classList.toggle("over",x>t)},250)};
+  const next=()=>{stop();i++;i<cs.pasos.length?draw():finish()};
+  const rateBtns=`<p class="eyebrow">¿Cómo te ha salido? Sé duro</p><div class="btns"><button class="btn ghost" data-r="1">Flojo</button><button class="btn ghost" data-r="2">Regular</button><button class="btn ghost" data-r="3">Bien</button></div>`;
+  function draw(){
+    stop();const p=cs.pasos[i];
+    const open=["aclar","tree","open"].includes(p.k);
+    const q=p.k==="aclar"?"Reformula el enunciado en voz alta y di qué preguntas de aclaración harías.":p.q;
+    const pre=(p.pre||"")+(p.chart?`<div class="chart"><p class="eyebrow">${p.chart.title}</p>${svgBars(p.chart.lab,p.chart.val,p.chart.unit)}</div>`:"");
+    const first=i===0?`<div class="card"><p class="eyebrow">${cs.tipo} · ${cs.fmt} · unos ${cs.min} min</p><p style="font-family:var(--read);font-size:19px;line-height:1.4">${cs.enun}</p></div>`:known();
+    main.innerHTML=`<button class="back" id="bk">← Casos</button><p class="eyebrow">${esc(cs.tit)} · paso ${i+1} de ${cs.pasos.length}</p>${first}
+    <p class="eyebrow">${p.h||"Preguntas de aclaración"}</p>${pre}<p class="q">${q}</p>
+    ${open?`${clock(p.t)}<textarea id="resp" placeholder="Respóndelo en voz alta y apunta aquí solo los titulares."></textarea><button class="btn" id="rv">Ver respuesta modelo</button>`
+     :p.opts?`<div class="btns col" id="opts">${p.opts.map(o=>`<button class="btn ghost" data-o="${esc(o)}">${o}</button>`).join("")}</div>`
+     :`<form id="f" class="ansrow"><input class="num" id="ans" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta"><span class="unit">${p.unit||""}</span><button class="btn" style="width:auto" type="submit">Comprobar</button></form>`}
+    <div id="out" style="display:flex;flex-direction:column;gap:14px"></div>`;
+    main.scrollTop=0;$("#bk").onclick=()=>{stop();vCasos(c)};
+    const out=$("#out");
+    if(open){
+      runClock(p.t);
+      $("#rv").onclick=()=>{stop();$("#rv").hidden=true;$("#resp").readOnly=true;
+        const model=p.k==="aclar"?`<div class="model"><h3>Preguntas que harías</h3>${p.m}</div><div class="model"><h3>Lo que responde el entrevistador</h3>${p.r}</div>`
+          :p.k==="tree"?`<div class="model">${tree(kv(p.tr),p.hyp)}</div><p class="small muted">${CHK.struct}</p>`:`<div class="model">${p.m}</div>`;
+        out.innerHTML=model+rateBtns;out.scrollIntoView({block:"start"});
+        out.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;sc.push(r/3);if(r<3)miss.push(p.h||"Aclaración");next()});
+      };
+      return;
+    }
+    const answer=(good,given)=>{
+      sc.push(good?1:0);if(!good)miss.push((p.h||"")+" → "+given);
+      main.querySelectorAll("#opts button,#f button,#ans").forEach(el=>el.disabled=true);
+      out.innerHTML=`<div class="fb ${good?"ok":"ko"}"><b class="v">${good?"Bien":"No"}</b> · ${p.ex}</div><button class="btn" id="nx">Siguiente</button>`;
+      $("#nx").onclick=next;$("#nx").scrollIntoView({block:"nearest"});
+    };
+    if(p.opts)main.querySelectorAll("#opts button").forEach(b=>b.onclick=()=>answer(b.dataset.o===p.a,b.dataset.o));
+    else{$("#f").onsubmit=e=>{e.preventDefault();const v=parseNum($("#ans").value);if(isNaN(v))return;answer(Math.abs(v-p.a)<=(p.tol||0)+1e-9,v)};try{$("#ans").focus()}catch(e){}}
+  }
+  function finish(){
+    const avg=sc.reduce((a,b)=>a+b,0)/sc.length,r=avg>=.8?3:avg>=.55?2:1,sec=Math.round((Date.now()-tStart)/1000);
+    S.done["c2-"+cs.id]=Math.max(S.done["c2-"+cs.id]||0,r);record(c.id,avg,"c2-"+cs.id,{sec,miss:miss.slice(0,6)});
+    result(c,`<h2>${RATE[r]}</h2><p class="muted">${Math.round(avg*100)}% · ${mmss(sec)} en total, objetivo unos ${cs.min} min</p>${miss.length?`<div class="model"><h3>A repetir</h3><ul>${miss.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`:""}<div class="model">${voc(cs.vocab)}</div>`,()=>vCasos(c),"Ver casos");
+  }
+  draw();
 }
 
 function result(c,html,again,label){
