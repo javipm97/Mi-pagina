@@ -199,13 +199,13 @@ tr.done .tt{text-decoration:line-through}
   const SUPABASE_URL="https://mwsapcjzubisdszmwswp.supabase.co";
   const SUPABASE_KEY="sb_publishable_oe1TNOb-Y-Lu3jYI8wr5XA_nLDluFOf";
   const MESES=[["alta","Alta"],["media","Media"],["baja","Baja"]];
-  const INV=[120,130,140];
+  const INV=[120,130,140,150];
   const ESTADOS=["Por contactar","Correo listo","Correo enviado","Han respondido","Visita prevista","Visitada","Favorita","Descartada"];
   const S={fincas:[],decisiones:[],tareas:[],config:{},updated:null,rol:"lector",pw:""};
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
   const YO={w:ls("boda-yo","")};
-  const UI={tab:ls("boda-tab","fincas"),inv:Number(ls("boda-inv","130")),mes:(v=>["alta","media","baja"].includes(v)?v:"alta")(ls("boda-mes","alta")),orden:ls("boda-orden","precio"),ocultar:ls("boda-ocultar","1")==="1",abierta:""};
+  const UI={tab:ls("boda-tab","fincas"),inv:Number(ls("boda-inv","130")),mes:(v=>["alta","media","baja"].includes(v)?v:"alta")(ls("boda-mes","alta")),orden:ls("boda-orden","precio"),ocultar:ls("boda-ocultar","1")==="1",abierta:"",neto:ls("boda-neto","1")==="1"};
   if(!INV.includes(UI.inv)) UI.inv=130;
 
   const $=s=>document.querySelector(s);
@@ -272,11 +272,14 @@ tr.done .tt{text-decoration:line-through}
     return {v:pp*1.10+fx*ivaF,c:d.c};
   }
   const minMes=(f,mes)=>{ const d=f.n&&f.n.m&&f.n.m[mes]; return d?d.min:undefined; };
+  const regalo=()=>Number(S.config.regalo)||150;
+  // lo que se ve: neto (total menos regalos) o total
+  const ver=(t,n)=>t?{v:UI.neto?t.v-regalo()*n:t.v,c:t.c,b:t.v}:null;
   const presupuestoFinca=()=>Number(S.config.presupuesto)||35000;
   function tone(v){ if(v==null) return ""; return v<=24000?"t-ok":v<=30000?"t-warn":"t-bad"; }
   function cellTot(t){
     if(!t) return `<td class="nd">—</td>`;
-    return `<td class="${tone(t.v)} ${t.c?"":"aprox"}" title="${t.c?"Del dosier":"Estimado: confirmar"}">${t.c?"":"≈"}${k(t.v)}</td>`;
+    return `<td class="${tone(t.b)} ${t.c?"":"aprox"}" title="${t.c?"Del dosier":"Estimado: confirmar"}">${t.c?"":"≈"}${k(t.v)}${UI.neto?`<div class="sub">total ${k(t.b)}</div>`:""}</td>`;
   }
   const yn=v=>v===1||v===true||v==="si"?'<span class="y">✓</span>':v===0||v===false?'<span class="n">✗</span>':'<span class="q">?</span>';
   const gil=v=>v==="si"?'<span class="y">✓</span>':typeof v==="number"?`+${String(v).replace(".",",")} €`:'<span class="q">?</span>';
@@ -297,7 +300,7 @@ tr.done .tt{text-decoration:line-through}
     const visitas=act.filter(f=>f.estado==="Visita prevista").length;
     const fecha=(S.decisiones.find(d=>d.id==="fecha")||{}).decision||"Pendiente";
     const pend=S.tareas.filter(t=>!t.hecho).length;
-    const K=[["Presupuesto",eur(presupuestoFinca())],["Fecha",fecha],["Invitados","120–140"],["Fincas activas",act.length],["Responden · con precio",resp+" · "+conPrecio],["Visitas dic.",visitas]];
+    const K=[["Presupuesto",eur(presupuestoFinca())],["Fecha",fecha],["Invitados · regalo","120–150 · "+regalo()+" €"],["Fincas activas",act.length],["Responden · con precio",resp+" · "+conPrecio],["Visitas dic.",visitas]];
     $("#kpis").innerHTML=K.map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v" title="${esc(v)}">${esc(v)}</div></div>`).join("");
     $("#c-fincas").textContent=act.length;
     $("#c-decisiones").textContent=S.decisiones.filter(d=>!d.decision).length;
@@ -317,12 +320,12 @@ tr.done .tt{text-decoration:line-through}
     return `<div class="gal"><div class="track">${fs.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>${pill}${nav}</div>`;
   }
   function ficha(f){
-    const n=f.n||{}, sel=total(f,UI.mes,UI.inv), lbl=(MESES.find(([m])=>m===UI.mes)||[])[1]||"";
+    const n=f.n||{}, sel=ver(total(f,UI.mes,UI.inv),UI.inv), lbl=(MESES.find(([m])=>m===UI.mes)||[])[1]||"";
     let precio, szs="";
     if(n.m){
-      precio=sel?`<div class="price"><b class="${tone(sel.v)}">${sel.c?"":"≈"}${k(sel.v)}</b><span>${Math.round(sel.v/UI.inv)} €/inv · ${UI.inv} inv. · ${lbl.toLowerCase()}</span></div>`
+      precio=sel?`<div class="price"><b class="${tone(sel.b)}">${sel.c?"":"≈"}${k(sel.v)}</b><span>${UI.neto?`neto · total ${k(sel.b)}`:`${Math.round(sel.v/UI.inv)} €/inv`} · ${UI.inv} inv. · ${lbl.toLowerCase()}</span></div>`
                 :`<div class="price"><b class="plain nd">—</b><span>Sin tarifa en temporada ${lbl.toLowerCase()}</span></div>`;
-      szs=`<div class="szs">${MESES.map(([m,l])=>{const x=total(f,m,UI.inv);return `<div class="sz ${x?tone(x.v):""} ${m===UI.mes?"cur":""}"><span>${l}</span><b>${x?k(x.v):"—"}</b></div>`;}).join("")}</div>`;
+      szs=`<div class="szs">${MESES.map(([m,l])=>{const x=ver(total(f,m,UI.inv),UI.inv);return `<div class="sz ${x?tone(x.b):""} ${m===UI.mes?"cur":""}"><span>${l}</span><b>${x?k(x.v):"—"}</b></div>`;}).join("")}</div>`;
     } else {
       precio=`<div class="price"><b class="plain">${n.ref?esc(n.ref)+" €/inv":'<span class="nd">Sin precio</span>'}</b><span>${n.ref?"referencia Bodas.net":"pendiente de dosier"}</span></div>`;
     }
@@ -342,11 +345,12 @@ tr.done .tt{text-decoration:line-through}
     const bar=`<div class="bar">
       <span class="lbl">Temporada</span>${seg(MESES,UI.mes,"mes")}
       <span class="lbl">Invitados</span>${seg(INV.map(n=>[n,n]),UI.inv,"inv")}
+      <span class="lbl">Coste</span>${seg([["1","Neto"],["0","Total"]],UI.neto?"1":"0","neto")}
       <span class="spacer"></span>
       <span class="lbl">Orden</span>${seg([["precio","Precio"],["votos","Votos"]],UI.orden,"orden")}
       <label class="lbl"><input type="checkbox" data-act="ocultar" ${UI.ocultar?"checked":""}> Ocultar descartadas</label>
     </div>
-    <div class="legend"><span>Sábado · finca + menú + barra + DJ · IVA incl. · miles de €</span>
+    <div class="legend"><span>Sábado · finca + menú + barra + DJ · IVA incl. · miles de €${UI.neto?` · neto = total − ${regalo()} € de regalo por invitado · color según el total`:""}</span>
       <span><i class="sw" style="background:var(--ok-bg);border:1px solid var(--ok)"></i>≤ 24 k</span>
       <span><i class="sw" style="background:var(--warn-bg);border:1px solid var(--warn)"></i>24–30 k</span>
       <span><i class="sw" style="background:var(--bad-bg);border:1px solid var(--bad)"></i>&gt; 30 k</span>
@@ -364,7 +368,7 @@ tr.done .tt{text-decoration:line-through}
     const C=[["Tarifa",n.y||"?"],["Reserva",n.resv!=null?eur(n.resv):"?"],["¿Se devuelve?",n.reemb===0?"No":n.reemb===1?"Sí":"?"],["Pago final",n.pago!=null?(n.pago?n.pago+" días antes":"El día"):"?"],
       ["Mín. sábado",n.m?rangoMin(f).replace(/<[^>]+>/g,""):(n.minS!=null?n.minS:"?")],["Coche",n.t!=null?n.t+" min":"?"],["Votos J · L",(Number((f.votos||{}).javier)||"–")+" · "+(Number((f.votos||{}).laura)||"–")],["Visita",f.visita?new Date(f.visita+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"–"]];
     const cells=`<div class="cells">${C.map(([l,v])=>`<div class="cell"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>`;
-    const mx=n.m?`<div class="mx"><table><thead><tr><th class="l">Invitados</th>${MESES.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${INV.map(x=>`<tr><td class="l fn">${x}</td>${MESES.map(([m])=>cellTot(total(f,m,x))).join("")}</tr>`).join("")}
+    const mx=n.m?`<div class="mx"><table><thead><tr><th class="l">Invitados${UI.neto?`<div class="sub">neto (−${regalo()} €/inv)</div>`:""}</th>${MESES.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${INV.map(x=>`<tr><td class="l fn">${x}</td>${MESES.map(([m])=>cellTot(ver(total(f,m,x),x))).join("")}</tr>`).join("")}
       <tr><td class="l muted">€/inv (130)</td>${MESES.map(([m])=>{const t=total(f,m,130);return `<td class="muted">${t?Math.round(t.v/130):"—"}</td>`;}).join("")}</tr></tbody></table></div>`:"";
     const fotos=safeUrl(f.fotos), web=safeUrl(f.web);
     const links=`<div class="links">${fotos?`<a href="${esc(fotos)}" target="_blank" rel="noopener noreferrer">Más fotos y opiniones ↗</a>`:""}${web?`<a href="${esc(web)}" target="_blank" rel="noopener noreferrer">Web ↗</a>`:""}${/@/.test(f.email||"")?`<span class="muted">${esc(f.email)}</span>`:""}</div>`;
@@ -427,6 +431,7 @@ tr.done .tt{text-decoration:line-through}
       if(a==="inv"){UI.inv=Number(v);lsSet("boda-inv",v);}
       else if(a==="mes"){UI.mes=v;lsSet("boda-mes",v);}
       else if(a==="orden"){UI.orden=v;lsSet("boda-orden",v);}
+      else if(a==="neto"){UI.neto=v==="1";lsSet("boda-neto",v);}
       else return;
       render(); return;
     }
