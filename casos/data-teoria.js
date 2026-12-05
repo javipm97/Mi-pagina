@@ -92,26 +92,27 @@ DATA.teoria=[
 <li><b>Riesgo y mitigación</b>: uno concreto de este caso, con cómo se reduce.</li>
 <li><b>Siguientes pasos</b>: dos, concretos.</li></ol>
 <div class="ex">«Recomiendo comprar CocinaSur y abrir 4 ciudades nuevas, 2 el año que viene y 2 al siguiente. Con el crecimiento base llegamos a 139 M€; CocinaSur suma 29 y las ciudades 38, en total unos 206 frente al objetivo de 200. El riesgo es ejecutar una integración y 4 aperturas a la vez; por eso escalonamos. Siguientes pasos: due diligence y precio de CocinaSur, y payback por ciudad.»</div>
-<p>Errores que tumban: empezar por el resumen del caso, no decidir («podría… o también…»), no usar el objetivo, no dar riesgo.</p>`],
+<p>Errores que tumban: empezar por el resumen del caso, no decidir («podría… o también…»), no usar el objetivo, no dar riesgo, recomendar algo que los datos no apoyan.</p>`],
 ["Comunicación: frases que funcionan",`<ul><li>Para ganar tiempo: «Déjame un momento para ordenar esto.»</li>
 <li>Para guiar: «Tengo tres cosas que mirar; empiezo por la segunda porque…»</li>
 <li>Para cerrar un dato: «Esto significa que… Así que el siguiente paso es…»</li>
 <li>Al calcular: di la operación antes del resultado: «120 entre 60 clínicas, 2 M€ por clínica.»</li>
 <li>Si te equivocas: «Corrijo: es 139, no 145.» Sin dramas.</li></ul>
+<p>Errores de método: calcular en silencio (el entrevistador no puede seguirte ni corregirte), saltar a los números sin entender el problema y no comprobar si el resultado tiene sentido (una cafetería que factura 50 M€ al año está mal).</p>
 <p>Evita: términos que no sabes definir, números sin unidad, «beneficio» cuando hablas de ingresos (nombra siempre la línea exacta del P&L), muletillas.</p>`]
 ]},
 
 {g:"2. Tipos de caso",intro:"Bloque 2: la estructura de partida de cada tipo. Siempre adaptada al cliente, nunca recitada.",e:[
-["Cómo reconocer el tipo",`<table><tr><th>El enunciado dice…</th><th>Tipo</th></tr>
-<tr><td>«El beneficio ha caído», «los márgenes empeoran»</td><td>Profitability</td></tr>
-<tr><td>«Quiere crecer», «duplicar ventas en X años»</td><td>Growth</td></tr>
-<tr><td>«¿Debería entrar en…?»</td><td>Market entry</td></tr>
-<tr><td>«¿Debería comprar…?», «un fondo estudia…»</td><td>M&A / PE</td></tr>
-<tr><td>«¿A qué precio…?»</td><td>Pricing</td></tr>
-<tr><td>«¿Cuántos…?», «¿cuánto vale el mercado…?»</td><td>Market sizing</td></tr>
-<tr><td>«Tiene que recortar costes un X%»</td><td>Reducción de costes</td></tr>
-<tr><td>«Ha entrado un competidor…»</td><td>Respuesta competitiva</td></tr>
-<tr><td>«¿Lanzamos este producto?»</td><td>Lanzamiento</td></tr></table>
+["Cómo reconocer el tipo",`<table><tr><th>El enunciado dice…</th><th>Tipo</th><th>Primera pregunta que te haces</th></tr>
+<tr><td>«El beneficio ha caído», «los márgenes empeoran»</td><td>Profitability</td><td>¿Problema de ingresos, de costes o de los dos? ¿Solo nosotros o todo el sector?</td></tr>
+<tr><td>«Quiere crecer», «duplicar ventas en X años»</td><td>Growth</td><td>¿Cuánto es el gap tras el crecimiento base? ¿Orgánico o comprando?</td></tr>
+<tr><td>«¿Debería entrar en…?»</td><td>Market entry</td><td>¿Cuánto mide el mercado y cuánto crece? ¿Cuál es el criterio de éxito?</td></tr>
+<tr><td>«¿Debería comprar…?», «un fondo estudia…»</td><td>M&A / PE</td><td>¿Por qué quiere comprar (lógica estratégica)?</td></tr>
+<tr><td>«¿A qué precio…?»</td><td>Pricing</td><td>¿Cuánto está dispuesto a pagar el cliente?</td></tr>
+<tr><td>«¿Cuántos…?», «¿cuánto vale el mercado…?»</td><td>Market sizing</td><td>¿Parto de la población o de las unidades (oferta)?</td></tr>
+<tr><td>«Tiene que recortar costes un X%»</td><td>Reducción de costes</td><td>¿Qué 3-4 partidas son el 80% del coste?</td></tr>
+<tr><td>«Ha entrado un competidor…»</td><td>Respuesta competitiva</td><td>¿Cuántos clientes y cuánto margen están de verdad en juego?</td></tr>
+<tr><td>«¿Lanzamos este producto?»</td><td>Lanzamiento</td><td>¿Quién lo compra y qué alternativa usa hoy?</td></tr></table>
 <p>Muchos casos mezclan tipos: un market entry lleva dentro un sizing; un M&A, un profitability del objetivo. Identifica la pregunta principal y usa los demás como piezas.</p>`],
 ["Profitability",`<p><b>Pregunta:</b> ¿por qué ha caído el beneficio y cómo se recupera?</p>
 <ol><li><b>Ingresos</b> = precio × volumen, segmentado (producto, cliente, canal, región; tiendas antiguas / nuevas).</li>
@@ -153,7 +154,8 @@ DATA.teoria=[
 <li>Segmenta cuando cambie el comportamiento (edad, hogares/empresas, urbano/rural).</li>
 <li>Supuestos redondos, dichos en voz alta, uno por línea en el papel.</li>
 <li>Comprobación de sentido: por habitante, por hogar o comparado con algo conocido. Si puedes, triangula por la otra vía.</li></ol>
-<div class="ex">Anclas de España: unos 49 millones de habitantes, unos 19 millones de hogares (2,5 personas por hogar), unos 320.000 nacimientos al año, esperanza de vida en torno a 83 años. Comunidad de Madrid: unos 7 millones; ciudad de Madrid: unos 3,4. PIB de España: unos 1,5-1,6 billones de euros.</div>`],
+<div class="ex">Anclas de España: unos 49 millones de habitantes, unos 19 millones de hogares (2,5 personas por hogar), unos 320.000 nacimientos al año, esperanza de vida en torno a 83 años. Comunidad de Madrid: unos 7 millones; ciudad de Madrid: unos 3,4. PIB de España: unos 1,5-1,6 billones de euros.</div>
+<div class="ex">Población mundial (2024, redondeada): mundo 8.100 millones; India 1.450; China 1.410; EE. UU. 340; Brasil 212; Japón 124; Alemania 84; Reino Unido 69; Francia 69; Canadá 41. Di siempre que estás redondeando.</div>`],
 ["Reducción de costes",`<ol><li><b>Foto de partida</b>: cómo se reparten los costes (regla 80/20: 3-4 partidas son el 80%).</li>
 <li><b>Comparar</b>: con años anteriores, con la competencia (benchmark), entre plantas o tiendas.</li>
 <li><b>Palancas por partida</b>: precio (comprar más barato, renegociar), consumo (usar menos), proceso (hacerlo de otra forma, automatizar, externalizar).</li>
@@ -175,6 +177,12 @@ DATA.teoria=[
 <li><b>Inventario</b>: rotación = coste de ventas / inventario medio; días de stock = 365 / rotación.</li>
 <li><b>Nivel de servicio</b>: entregas a tiempo y completas (OTIF).</li>
 <li><b>Árbol de causas, no de proceso</b>: para un problema («los camiones salen tarde»), las ramas son causas posibles (capacidad, planificación, información, personas), no los pasos del proceso.</li></ul>`],
+["Frameworks clásicos: 3C, 4P y las 5 fuerzas de Porter",`<p>Son piezas para construir tu árbol, no plantillas para recitar. Recitar un framework tal cual resta puntos.</p>
+<table><tr><th>Framework</th><th>Cuándo sirve</th><th>Qué mira</th></tr>
+<tr><td><b>3C</b></td><td>Estrategia general, pérdida de cuota</td><td><b>Compañía</b> (capacidades, costes, cuota), <b>clientes</b> (segmentos, necesidades, sensibilidad al precio), <b>competidores</b> (quiénes, estrategia, cuota, costes). Primera pregunta: ¿la causa está dentro, en los competidores o en los clientes?</td></tr>
+<tr><td><b>4P</b></td><td>Lanzamientos, salida al mercado, marketing</td><td><b>Producto</b> (funciones, calidad, posicionamiento), <b>precio</b> (frente a competidores), <b>distribución</b> (place: canales), <b>promoción</b> (publicidad, coste de captar clientes). Primera pregunta: ¿en cuál de las cuatro falla el cliente para su público?</td></tr>
+<tr><td><b>5 fuerzas de Porter</b></td><td>Atractivo de un sector</td><td>Rivalidad entre competidores, amenaza de nuevos entrantes, amenaza de sustitutos, poder de los proveedores, poder de los clientes. Cuanto más fuertes, menos rentable es el sector. Céntrate en las 2-3 fuerzas de las que depende la pregunta.</td></tr></table>
+<p><b>Cómo construir una estructura a medida:</b> 1) parte de la pregunta del caso, no de un framework; 2) elige las 3-4 áreas que deciden la respuesta; 3) comprueba que sean MECE; 4) usa ingresos, costes, mercado, competencia y capacidades como inspiración; 5) di por qué rama empiezas y por qué.</p>`],
 ["Sector público y sin ánimo de lucro",`<p>El objetivo no es el beneficio: es el impacto (personas atendidas, vidas salvadas, cobertura) con un presupuesto limitado.</p>
 <ul><li>Cambia «beneficio» por «impacto por euro».</li>
 <li>Añade grupos de interés: gobierno, financiadores, beneficiarios, opinión pública.</li>
@@ -182,6 +190,21 @@ DATA.teoria=[
 ]},
 
 {g:"3. Números y finanzas",intro:"Bloques 4 y 5: los conceptos que tienes que usar sin dudar.",e:[
+["Las fórmulas clave en una tabla",`<table><tr><th>Concepto</th><th>Fórmula</th><th>Para qué</th></tr>
+<tr><td>Beneficio</td><td>Ingresos − costes</td><td>Todo caso de profitability</td></tr>
+<tr><td>Ingresos</td><td>Precio × volumen</td><td>Palancas de ingresos</td></tr>
+<tr><td>Margen</td><td>Beneficio / ingresos × 100</td><td>Comparar segmentos</td></tr>
+<tr><td>Margen de contribución</td><td>Precio − coste variable unitario</td><td>Pricing, rentabilidad de producto</td></tr>
+<tr><td>Punto de equilibrio</td><td>Costes fijos / (precio − coste variable)</td><td>Productos nuevos, entradas</td></tr>
+<tr><td>Cuota de mercado</td><td>Ventas propias / ventas del mercado</td><td>Análisis de mercado</td></tr>
+<tr><td>CAGR</td><td>(final / inicial)<sup>1/n</sup> − 1</td><td>Crecimiento de varios años</td></tr>
+<tr><td>ROI</td><td>(ganancia − coste) / coste × 100</td><td>Inversiones (en un caso también: beneficio anual / inversión; di cuál usas)</td></tr>
+<tr><td>Payback</td><td>Inversión / caja anual</td><td>Recuperar una inversión</td></tr>
+<tr><td>VAN de una perpetuidad</td><td>Caja anual / tasa de descuento − inversión</td><td>Valoración, M&A</td></tr>
+<tr><td>Valor de vida del cliente (LTV)</td><td>Margen anual por cliente × años que se queda</td><td>Economía de clientes</td></tr>
+<tr><td>Elasticidad precio</td><td>% variación de la cantidad / % variación del precio</td><td>Impacto de un cambio de precio</td></tr>
+<tr><td>Market sizing</td><td>Población × filtros × frecuencia × precio</td><td>Tamaño de mercado</td></tr></table>
+<div class="ex">Sin calculadora y en voz alta: «Los fijos son 2 M€ y el margen de contribución 50 € por unidad, así que el punto de equilibrio son 40.000 unidades.»</div>`],
 ["La cascada del P&L",`<table><tr><th>Línea</th><th>Cómo se calcula</th></tr>
 <tr><td><b>Ingresos</b> (ventas, revenue)</td><td>Precio × volumen</td></tr>
 <tr><td>− Coste de ventas (COGS)</td><td>Lo que cuesta directamente lo vendido</td></tr>
@@ -244,7 +267,7 @@ DATA.teoria=[
 ["Cálculo mental: técnicas",`<ul><li><b>Notación con ceros</b>: escribe 3 M × 40 = 120 M. Cuenta ceros aparte: 3.000 × 400 = 3 × 4 y 5 ceros = 1.200.000.</li>
 <li><b>Porcentajes</b>: 10% (mover la coma), 5% (la mitad), 1%. 15% de 840 = 84 + 42 = 126.</li>
 <li><b>Descomponer</b>: 47 × 6 = 40 × 6 + 7 × 6 = 240 + 42 = 282.</li>
-<li><b>× 5</b> = × 10 / 2. <b>× 25</b> = × 100 / 4. <b>/ 5</b> = × 2 / 10.</li>
+<li><b>× 5</b> = × 10 / 2 (840 × 5 = 420 × 10 = 4.200). <b>× 25</b> = × 100 / 4. <b>/ 5</b> = × 2 / 10. <b>/ 8</b> = la mitad tres veces (4.800 → 2.400 → 1.200 → 600).</li>
 <li><b>Redondear y ajustar</b>: 19 × 48 = 20 × 48 − 48 = 960 − 48 = 912.</li>
 <li><b>Dividir con fracciones conocidas</b>: 300 / 8 = 37,5 (1/8 = 12,5%).</li>
 <li><b>Comprobación</b>: ¿el orden de magnitud tiene sentido? ¿por persona o por tienda sale algo razonable?</li></ul>
