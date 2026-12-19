@@ -86,3 +86,12 @@ Juego para grupos, parecido a ito: cada uno recibe en secreto un número del 1 a
 - **Un único `escala/index.html`**, con la lista de temas dentro. Se actualiza cada 1,5 s preguntando a la base de datos.
 - **Datos:** tablas `escala_salas` y `escala_jugadores`. Nadie las lee directamente: todo pasa por las funciones `escala_crear`, `escala_unirse`, `escala_estado`, `escala_empezar`, `escala_cambiar_tema`, `escala_jugar`, `escala_pista`, `escala_quitar` y `escala_salir`. Cada navegador se identifica con un token aleatorio guardado en `localStorage`; los números de los demás solo se ven al acabar la ronda.
 - Las salas sin actividad en 2 días se borran al crear una nueva. Máximo 12 jugadores por sala.
+
+## Marisalingo (`/marisa/`)
+
+App de inglés para Marisa, estilo Duolingo: lecciones cortas generadas con IA, racha, puntos, logros y Coco, una Yorkshire de mascota. No tiene vidas. No está enlazada desde la página principal y se puede instalar en la pantalla de inicio (tiene su propio `manifest.json` e iconos).
+
+- **`marisa/index.html`** con la aplicación y **`marisa/lecciones-base.js`** con 4 lecciones de reserva (se usan si no hay conexión o la IA no responde).
+- **Lecciones con IA:** función de Supabase `marisa-leccion` (código en `supabase/functions/marisa-leccion/`). Entrega la siguiente lección guardada en `marisa_lecciones` y prepara la próxima con Claude (`claude-opus-5-5`). Como mucho genera 8 lecciones al día; si se llega al tope, repite una antigua. Necesita el secreto `ANTHROPIC_API_KEY` en Supabase.
+- **Progreso:** tabla `marisa_progreso` (una fila, `id = 'marisa'`), solo accesible con las funciones `marisa_leer()` y `marisa_guardar(p)`. No hay login: la app guarda en el navegador y sincroniza con la base de datos, así que el progreso es el mismo en el iPad y en el iPhone.
+- **Qué guarda `data`:** `lessons` (una entrada por lección: fecha, título, aciertos a la primera `c` de `n`, puntos `x`, frases dichas en voz alta `s`), `errors` (últimos fallos, con el ejercicio completo, para el repaso y para que la IA los repita) y `fixed` (fallos ya superados). Racha, puntos y logros se calculan a partir de `lessons`.
