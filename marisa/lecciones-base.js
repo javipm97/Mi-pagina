@@ -103,5 +103,57 @@ window.LECCIONES_BASE = [
     {tipo: "escuchar", respuesta: "Did you see my glasses?", opciones: ["saw", "bag"], traduccion_es: "¿Has visto mis gafas?", pista_es: "glasses = gafas."}
   ],
   animo_es: "¡Ya puedes preguntarle a Javi qué tal su día en inglés! Esta semana estás que te sales."
+},
+{
+  id: "base-5", titulo: "¿Has estado en Chicago?", emoji: "🌉", tema: "Experiencias de viaje",
+  gramatica: {
+    titulo: "Present perfect",
+    explicacion_es: "Fórmula: Suj + HAVE/HAS + VERB (ed / 3ª col.) + Compl. Lo usamos para experiencias y cosas que empezaron en el pasado y siguen ahora. Con he, she, it va has. Ojo a la 3ª columna de tu lista: been, seen, eaten...",
+    ejemplos: [
+      {en: "I have been to Chicago.", es: "He estado en Chicago."},
+      {en: "She has never seen snow.", es: "Ella nunca ha visto la nieve."},
+      {en: "Have you eaten deep-dish pizza?", es: "¿Has comido pizza de Chicago?"}
+    ]
+  },
+  ejercicios: [
+    {tipo: "huecos", texto: "I have ___ to Chicago twice.", opciones: ["been", "was", "be"], respuesta: "been", traduccion_es: "He estado en Chicago dos veces.", pista_es: "Have + 3ª columna: be → was/were → been."},
+    {tipo: "emparejar", texto: "Une cada verbo con su participio (3ª columna)", pares: [{en: "see", es: "seen"}, {en: "eat", es: "eaten"}, {en: "write", es: "written"}, {en: "speak", es: "spoken"}, {en: "take", es: "taken"}], pista_es: "Son participios irregulares de tu lista."},
+    {tipo: "huecos", texto: "She ___ worked here for three years.", opciones: ["has", "have", "is"], respuesta: "has", traduccion_es: "Ella ha trabajado aquí tres años.", pista_es: "Con she va has."},
+    {tipo: "construir", texto: "Nunca he visto la nieve.", respuesta: "I have never seen snow.", opciones: ["saw", "see", "has"], pista_es: "never va entre have y el participio."},
+    {tipo: "elegir", texto: "¿Qué tiempo verbal es «They have bought a car»?", opciones: ["Past simple", "Present perfect", "Present continuous"], respuesta: "Present perfect", pista_es: "Have + participio (bought) = present perfect."},
+    {tipo: "escuchar", respuesta: "Have you eaten yet?", opciones: ["ate", "did"], traduccion_es: "¿Has comido ya?", pista_es: "En la pregunta, have va delante: Have + you + eaten."},
+    {tipo: "ordenar", texto: "Javi ha vivido en Chicago dos años.", respuesta: "Javi has lived in Chicago for two years.", pista_es: "for + tiempo = durante."},
+    {tipo: "huecos", texto: "We haven't ___ the museum yet.", opciones: ["visited", "visit", "visiting"], respuesta: "visited", traduccion_es: "Todavía no hemos visitado el museo.", pista_es: "Verbo regular: participio con -ed. yet = todavía (al final)."},
+    {tipo: "construir", texto: "¿Has hablado con él?", respuesta: "Have you spoken to him?", opciones: ["spoke", "did", "has"], pista_es: "speak → spoke → spoken."},
+    {tipo: "hablar", respuesta: "I have learned a lot of English.", traduccion_es: "He aprendido mucho inglés.", pista_es: "¡Y es verdad!"},
+    {tipo: "elegir", texto: "¿Cuál está bien?", opciones: ["I have went", "I have gone", "I have go"], respuesta: "I have gone", pista_es: "go → went → gone. Con have, siempre la 3ª columna."}
+  ],
+  animo_es: "¡El present perfect es de nivel alto y lo estás haciendo genial! Tu profesora estaría orgullosa."
+},
+{
+  id: "base-6", titulo: "Estaba paseando cuando...", emoji: "🎶", tema: "Contar una historia",
+  gramatica: {
+    titulo: "Past continuous",
+    explicacion_es: "Fórmula: Suj + WAS/WERE + VERB (-ing) + Compl. Sirve para algo que estaba pasando en un momento del pasado. Muchas veces lo interrumpe otra acción en past simple: I was walking when I saw Javi.",
+    ejemplos: [
+      {en: "I was dancing in the disco.", es: "Estaba bailando en la discoteca."},
+      {en: "They weren't playing football.", es: "No estaban jugando al fútbol."},
+      {en: "What were you doing at nine?", es: "¿Qué estabas haciendo a las nueve?"}
+    ]
+  },
+  ejercicios: [
+    {tipo: "huecos", texto: "We ___ having dinner when Javi called.", opciones: ["were", "was", "are"], respuesta: "were", traduccion_es: "Estábamos cenando cuando llamó Javi.", pista_es: "Con we, you, they va were."},
+    {tipo: "elegir", texto: "¿Qué tiempo verbal es «She was reading a book»?", opciones: ["Past continuous", "Present continuous", "Past simple"], respuesta: "Past continuous", pista_es: "was + -ing = past continuous."},
+    {tipo: "construir", texto: "Estaba lloviendo en Chicago.", respuesta: "It was raining in Chicago.", opciones: ["rained", "is", "were"], pista_es: "It va con was."},
+    {tipo: "huecos", texto: "I was walking when I ___ my neighbor.", opciones: ["saw", "was seeing", "see"], respuesta: "saw", traduccion_es: "Iba andando cuando vi a mi vecina.", pista_es: "La acción que interrumpe va en past simple: see → saw."},
+    {tipo: "emparejar", texto: "Une cada verbo con su pasado (2ª columna)", pares: [{en: "sing", es: "sang"}, {en: "swim", es: "swam"}, {en: "sit", es: "sat"}, {en: "sleep", es: "slept"}, {en: "wear", es: "wore"}], pista_es: "Son pasados irregulares de tu lista."},
+    {tipo: "escuchar", respuesta: "They were watching a movie.", opciones: ["was", "watched"], traduccion_es: "Estaban viendo una película.", pista_es: "were + watching."},
+    {tipo: "ordenar", texto: "¿Qué estabas haciendo ayer?", respuesta: "What were you doing yesterday?", pista_es: "Pregunta: What + were + you + doing."},
+    {tipo: "construir", texto: "Ella no estaba durmiendo.", respuesta: "She wasn't sleeping.", opciones: ["weren't", "slept", "isn't"], pista_es: "Negativa: wasn't + -ing."},
+    {tipo: "huecos", texto: "The phone rang while I ___ cooking.", opciones: ["was", "were", "am"], respuesta: "was", traduccion_es: "El teléfono sonó mientras cocinaba.", pista_es: "ring → rang. Con I va was."},
+    {tipo: "hablar", respuesta: "I was waiting for the train.", traduccion_es: "Estaba esperando el tren.", pista_es: "Una frase muy útil en el metro de Chicago."},
+    {tipo: "elegir", texto: "«When I arrived, they were eating» significa...", opciones: ["Cuando llegué, estaban comiendo", "Cuando llegué, comieron", "Cuando llego, están comiendo"], respuesta: "Cuando llegué, estaban comiendo", pista_es: "arrived = past simple; were eating = past continuous."}
+  ],
+  animo_es: "¡Ya puedes contar historias como una auténtica narradora! Mezclar dos tiempos en una frase tiene mucho mérito."
 }
 ];

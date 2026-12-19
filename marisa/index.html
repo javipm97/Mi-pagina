@@ -592,7 +592,7 @@ function exFichas(e, item) {
 function exParejas(e, item) {
   const pares = (e.pares || []).slice(0, 5);
   const izq = shuffle(pares.map((p, i) => ({ t: p.en, i }))), der = shuffle(pares.map((p, i) => ({ t: p.es, i })));
-  marcoLeccion(`<div class="kind">${ETIQUETA.emparejar}</div><p style="color:var(--muted);font-size:19px">Toca una palabra en inglés y luego su pareja en español.</p>
+  marcoLeccion(`<div class="kind">${ETIQUETA.emparejar}</div><p style="color:var(--muted);font-size:19px">${esc(e.texto || "Toca una palabra y luego su pareja.")}</p>
     <div class="pairs"><div class="col">${izq.map(x => `<button class="opt" data-l="${x.i}">${esc(x.t)}</button>`).join("")}</div>
     <div class="col">${der.map(x => `<button class="opt" data-r="${x.i}">${esc(x.t)}</button>`).join("")}</div></div>`,
     `<button class="btn" disabled>Une todas las parejas</button>`);

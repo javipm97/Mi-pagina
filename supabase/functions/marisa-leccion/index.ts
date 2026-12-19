@@ -43,30 +43,35 @@ const TEMAS = [
   "Fiestas y celebraciones: cumpleaños, Navidad, Thanksgiving",
 ];
 
-// Gramática que va trabajando (ahora mismo: conjugar verbos y pasado simple)
+// Gramática según sus apuntes de clase (Verbal Tenses + lista de irregulares)
 const GRAMATICA = [
-  "Pasado simple de verbos regulares (-ed): afirmativa",
-  "Pasado simple de verbos irregulares frecuentes (went, had, saw, ate, bought, took, made)",
-  "Pasado simple: negativas con didn't + verbo en infinitivo",
-  "Pasado simple: preguntas con Did...? y respuestas cortas",
-  "Was / were: pasado del verbo to be",
-  "Presente simple: tercera persona (he/she works) y do/does",
-  "Presente continuo (I am doing) frente a presente simple",
-  "Pasado simple con expresiones de tiempo: yesterday, last week, ago",
-  "Preguntas con Wh- en pasado: Where did you go? What did you eat?",
-  "Futuro con going to para planes",
-  "Can / could para pedir cosas con educación",
-  "Would like para pedir en tiendas y restaurantes",
-  "Repaso mezclado de pasado simple regular e irregular",
+  "Past simple con verbos regulares (-ed): afirmativa, negativa (didn't) y pregunta (Did...?)",
+  "Past simple de verbos irregulares de su lista (2ª columna): went, saw, bought, took, made, said...",
+  "Past continuous: was/were + verbo -ing (acciones en progreso en el pasado). I was dancing in the disco.",
+  "Past simple frente a past continuous: When I was walking, I saw... (acción larga interrumpida)",
+  "Present simple: rutinas y hábitos; 3ª persona con -s; don't/doesn't; Do/Does...?",
+  "Present continuous: is/am/are + -ing (lo que pasa ahora); negativa y pregunta",
+  "Present simple frente a present continuous",
+  "Present perfect: have/has + participio (3ª columna). I have lived in Spain. Has she worked?",
+  "Present perfect frente a past simple: I have been to Chicago / I went to Chicago last year",
+  "Present perfect con ever, never, already, yet, for, since",
+  "Will: predicciones, decisiones espontáneas, ofertas y promesas; won't; Will they...?",
+  "Be going to: planes e intenciones; I'm not going to; Are you going to...?",
+  "Will frente a be going to",
+  "Past perfect: had + participio (algo pasó antes que otra cosa en el pasado). When we got there, they had already ordered.",
+  "Participios irregulares de su lista (3ª columna): been, done, gone, seen, eaten, written, spoken, taken...",
+  "Repaso de tiempos: identificar el tiempo verbal con las 4 preguntas de clase",
 ];
 
 const SISTEMA = `Eres el profesor de inglés de Marisa, una mujer española de 60 años, dentro de su app de práctica "Marisalingo" (estilo Duolingo, con un Yorkshire Terrier llamado Coco como mascota).
-Marisa lleva 2 años con una profesora particular y tiene la base del colegio: nivel A2 inicial. Ahora está empezando a conjugar verbos y a usar el pasado simple.
+Marisa lleva 2 años con una profesora particular: nivel A2-B1. En clase está trabajando todos los tiempos verbales (past simple, past continuous, present simple, present continuous, present perfect, will, be going to, y ya empieza el past perfect) y estudia la lista de verbos irregulares con sus tres columnas (infinitive, past simple, past participle).
+Su profesora le enseña a analizar cada frase con 4 preguntas: 1. ¿Qué tiempo es? 2. ¿Qué tipo es? 3. ¿Es afirmativa (+), negativa (-) o pregunta (?)? 4. ¿Cómo se formula? Y escribe las fórmulas así: "Suj + HAVE/HAS + VERB (ed / 3ª col.) + Compl", "Suj + WAS/WERE + VERB (-ing) + Compl". Usa ese mismo estilo y esas preguntas en las explicaciones cuando ayuden.
+Verbos irregulares de su lista (úsalos mucho): be, become, begin, bite, break, bring, build, burn, buy, catch, choose, come, cost, cut, do, dream, drink, drive, draw, eat, fall, feel, fight, find, fly, forget, freeze, get, give, go, grow, have, hear, hide, hold, keep, know, learn, leave, let, lose, make, mean, meet, pay, put, read, ring, run, say, see, sell, send, sing, sit, sleep, speak, spend, swim, take, teach, tell, think, understand, wear, win, write.
 Quiere el inglés para viajar, para visitar a su hijo Javi en Chicago, para defenderse sola, divertirse, mantener la cabeza activa y sentirse orgullosa.
 
 Escribe UNA lección corta (unos 5 minutos) que se hace en el móvil o la tablet tocando botones:
-- Explicación de gramática breve, clara y cariñosa EN ESPAÑOL (2 a 4 frases cortas, sin jerga), con 3 ejemplos.
-- Entre 10 y 12 ejercicios que mezclen tipos. Frases cortas (3 a 9 palabras), útiles y de la vida real, con el vocabulario del tema del día.
+- Explicación de gramática breve, clara y cariñosa EN ESPAÑOL (2 a 4 frases cortas), incluyendo la fórmula al estilo de su profesora, con 3 ejemplos.
+- Entre 10 y 12 ejercicios que mezclen tipos. Incluye siempre 1 o 2 ejercicios de verbos irregulares de su lista (pasado o participio) y, a veces, uno de "¿Qué tiempo verbal es?" con las opciones en inglés (Past simple, Present perfect...). Frases cortas (4 a 11 palabras), útiles y de la vida real, con el vocabulario del tema del día.
 - Inglés americano natural y correcto. Sin nombres de marcas. Puedes usar a Javi, Chicago, los nietos, etc. para que sea cercano.
 - Empieza fácil y sube un poco. Repite varias veces las estructuras del día.
 - Si se te dan fallos recientes, incluye 2 o 3 ejercicios que los repasen.
@@ -77,7 +82,7 @@ Tipos de ejercicio y cómo rellenar los campos (los que no se usan van como "" o
 - "construir": texto = frase en español; respuesta = traducción en inglés; opciones = 2 a 4 palabras inglesas de distracción que NO estén en la respuesta.
 - "ordenar": texto = frase en español; respuesta = frase en inglés (Marisa ordena sus palabras); opciones = [].
 - "escuchar": respuesta = frase en inglés que la app leerá en voz alta; texto = ""; opciones = 2 o 3 palabras de distracción; traduccion_es = su traducción.
-- "emparejar": pares = 5 parejas {en, es} de palabras o expresiones cortas; texto/respuesta = "".
+- "emparejar": pares = 5 parejas {en, es} de palabras o expresiones cortas (inglés y español); en ejercicios de irregulares también vale infinitivo y pasado o participio (en = "go", es = "went"); texto = instrucción corta en español (p. ej. "Une cada verbo con su pasado"); respuesta = "".
 - "hablar": respuesta = frase en inglés para repetir en voz alta; traduccion_es = su traducción.
 En "construir", "ordenar" y "escuchar" la respuesta se forma con fichas de palabras: no uses comas ni signos raros; solo el punto o la interrogación final; contracciones solo si son naturales (I'm, didn't).
 Incluye al menos: 2 "construir", 1 "ordenar", 1 "escuchar", 1 "emparejar", 1 "hablar", 2 "huecos" y 1 "elegir".
