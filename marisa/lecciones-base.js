@@ -24,7 +24,7 @@ window.LECCIONES_BASE = [
     {tipo: "elegir", texto: "«We played cards» significa...", opciones: ["Jugamos a las cartas", "Jugamos al fútbol", "Compramos cartas"], respuesta: "Jugamos a las cartas", pista_es: "play cards = jugar a las cartas."},
     {tipo: "escuchar", respuesta: "We loved the city.", opciones: ["love", "town"], traduccion_es: "Nos encantó la ciudad.", pista_es: "Si el verbo acaba en -e, solo añadimos -d: love → loved."}
   ],
-  animo_es: "¡Qué bien, Marisa! Ya sabes contar lo que hiciste ayer. Coco está moviendo la cola de alegría."
+  animo_es: "¡Qué bien, Marisa! Ya sabes contar lo que hiciste ayer. Zarita está moviendo la cola de alegría."
 },
 {
   id: "base-2", titulo: "Verbos que cambian", emoji: "✈️", tema: "El viaje a Chicago",

@@ -89,9 +89,9 @@ Juego para grupos, parecido a ito: cada uno recibe en secreto un número del 1 a
 
 ## Marisalingo (`/marisa/`)
 
-App de inglés para Marisa, estilo Duolingo: lecciones cortas generadas con IA, racha, puntos, logros y Coco, una Yorkshire de mascota. No tiene vidas. No está enlazada desde la página principal y se puede instalar en la pantalla de inicio (tiene su propio `manifest.json` e iconos).
+App de inglés para Marisa, estilo Duolingo: lecciones cortas generadas con IA, racha, puntos, logros y Zarita, una Yorkshire de mascota. No tiene vidas. No está enlazada desde la página principal y se puede instalar en la pantalla de inicio (tiene su propio `manifest.json` e iconos).
 
-- **`marisa/index.html`** con la aplicación y **`marisa/lecciones-base.js`** con 6 lecciones de reserva basadas en sus apuntes (se usan si no hay conexión o la IA no responde).
+- **`marisa/index.html`** con la aplicación y **`marisa/lecciones-base.js`** con 6 lecciones de reserva basadas en sus apuntes, y **`marisa/banco.js`**: banco de ~390 frases en 16 temas de gramática (su lámina de tiempos verbales), su lista de 67 irregulares y vocabulario de viaje. Sin IA, la app genera con él una lección distinta cada vez (16 temas que rotan, con frases y tipos de ejercicio que van cambiando: más de 4 meses a 3 lecciones al día) (se usan si no hay conexión o la IA no responde).
 - **Lecciones con IA:** función de Supabase `marisa-leccion` (código en `supabase/functions/marisa-leccion/`). Entrega la siguiente lección guardada en `marisa_lecciones` y prepara la próxima con Claude (`claude-opus-5-5`). Como mucho genera 8 lecciones al día; si se llega al tope, repite una antigua. Necesita el secreto `ANTHROPIC_API_KEY` en Supabase.
 - **Progreso:** tabla `marisa_progreso` (una fila, `id = 'marisa'`), solo accesible con las funciones `marisa_leer()` y `marisa_guardar(p)`. No hay login: la app guarda en el navegador y sincroniza con la base de datos, así que el progreso es el mismo en el iPad y en el iPhone.
 - **Qué guarda `data`:** `lessons` (una entrada por lección: fecha, título, aciertos a la primera `c` de `n`, puntos `x`, frases dichas en voz alta `s`), `errors` (últimos fallos, con el ejercicio completo, para el repaso y para que la IA los repita) y `fixed` (fallos ya superados). Racha, puntos y logros se calculan a partir de `lessons`.
