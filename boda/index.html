@@ -568,7 +568,7 @@ tr.done .tt{text-decoration:line-through}
       if(r.ok&&j&&typeof j.respuesta==="string") msg={role:"assistant",content:j.respuesta,cambios:Array.isArray(j.cambios)?j.cambios:[]};
       else{
         const e=j&&j.error;
-        msg={role:"assistant",err:true,content:e==="tope_diario"?"Hoy ya se ha llegado al tope de preguntas. Mañana vuelve a funcionar.":e==="clave"?"La clave ya no es válida. Sal y vuelve a entrar.":e==="intentos"?"Demasiados intentos con clave incorrecta. Espera 10 minutos.":"No he podido responder ahora. Prueba otra vez en un momento."};
+        msg={role:"assistant",err:true,content:e==="tope_diario"?"Hoy ya se ha llegado al tope de preguntas. Mañana vuelve a funcionar.":e==="clave"?"La clave ya no es válida. Sal y vuelve a entrar.":e==="intentos"?"Demasiados intentos con clave incorrecta. Espera 10 minutos.":e==="falta_clave"?"Falta configurar la clave de Claude (ANTHROPIC_API_KEY) en Supabase.":"No he podido responder ahora. Prueba otra vez en un momento."};
       }
     }catch(e){ msg={role:"assistant",err:true,content:"Sin conexión. Revisa internet y prueba otra vez."}; }
     AI.msgs.push(msg); AI.busy=false; aiSave(); aiRender();
