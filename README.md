@@ -63,6 +63,7 @@ Página de solo lectura para que las familias de Javier y Laura sigan la búsque
 - **Datos:** tablas `boda_docs`, `boda_acceso` y `boda_intentos` del mismo proyecto de Supabase. Ninguna se puede leer directamente: la página llama a la función `boda_leer(clave)`, que comprueba la clave y devuelve los datos. Tras 10 claves erróneas en 10 minutos se bloquea unos minutos.
 - **La clave no está en este repositorio.** Solo se guarda su hash en la base de datos.
 - **Actualizar los datos:** los pide Javier a Claude, que vuelve a cargar `boda_docs` desde el panel de la boda.
+- **Asistente (botón «✦ Preguntar»):** función de Supabase `boda-asistente` (código en `supabase/functions/boda-asistente/`). Recibe la clave y la conversación, comprueba la clave con `boda_leer`, y Claude (`claude-opus-5-5`) responde con los datos de la página (calcula los totales igual que la página). Si le piden un cambio, solo lo **propone**: la función nunca escribe. La página enseña el cambio y, con la clave de edición, el botón «Aplicar» lo guarda con `boda_guardar`. Tope de 150 preguntas al día (tabla `boda_asistente_uso`). Necesita el secreto `ANTHROPIC_API_KEY`.
 
 ## Mapas (`/mapas/`)
 

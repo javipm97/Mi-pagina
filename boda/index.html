@@ -161,6 +161,34 @@ tr.done .tt{text-decoration:line-through}
 .editbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:13px}
 .editbar .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--ink);color:#fff;padding:3px 8px;border-radius:4px}
 .foot{margin-top:24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+/* asistente */
+.ai-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;border-radius:99px;padding:10px 16px;background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ai{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:31;width:min(440px,calc(100vw - 32px));height:min(640px,calc(100vh - 32px));background:var(--bg);border:1px solid var(--line2);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:600px){.ai{right:0;bottom:0;width:100vw;height:100%;border-radius:0;border:none}}
+.ai-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ai-h b{flex:1}
+.ai-h button{border:none;background:none;padding:4px 6px;color:var(--muted)}
+.ai-h .ai-x{font-size:22px;line-height:1}
+.ai-log{flex:1;overflow-y:auto;padding:12px;display:grid;gap:10px;align-content:start}
+.ai-m{max-width:92%;padding:8px 11px;border-radius:12px;white-space:normal;overflow-wrap:anywhere}
+.ai-m.u{justify-self:end;background:var(--ink);color:#fff;white-space:pre-wrap}
+.ai-m.a{justify-self:start;background:var(--surface);border:1px solid var(--line)}
+.ai-m.a p{margin:0 0 6px}.ai-m.a p:last-child{margin:0}
+.ai-m.a ul{margin:0 0 6px;padding-left:18px}
+.ai-m.a table{font-size:12.5px;margin:4px 0;width:auto}
+.ai-m.a th,.ai-m.a td{padding:4px 7px;white-space:normal}
+.ai-m.a .tw{margin:4px 0}
+.ai-m.err{color:var(--bad)}
+.ai-chg{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--surface);display:grid;gap:6px;font-size:13px}
+.ai-chg .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.ai-chg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ai-chg.done{opacity:.6}
+.ai-sug{display:flex;flex-wrap:wrap;gap:6px}
+.ai-sug button{font-size:12.5px;border-radius:99px;padding:5px 10px}
+.ai-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.ai-f textarea{flex:1;min-height:40px;max-height:120px;resize:none;font-size:15px}
+.ai-dots::after{content:"…";animation:aidots 1s steps(3) infinite}
+@keyframes aidots{0%{content:"."}50%{content:".."}100%{content:"..."}}
 </style>
 </head>
 <body>
@@ -190,6 +218,12 @@ tr.done .tt{text-decoration:line-through}
     <main id="view"></main>
     <div id="modal"></div>
     <div class="foot"><span id="footTxt">Solo consulta. Los cambios los hacen Javier y Laura.</span><button type="button" class="btn-link" id="logout">Salir</button></div>
+    <button type="button" class="ai-fab" id="aiFab" aria-haspopup="dialog">✦ Preguntar</button>
+    <section class="ai" id="ai" role="dialog" aria-label="Asistente de la boda" hidden>
+      <div class="ai-h"><b>Asistente</b><button type="button" id="aiNueva">Nueva conversación</button><button type="button" class="ai-x" id="aiX" aria-label="Cerrar">×</button></div>
+      <div class="ai-log" id="aiLog" aria-live="polite"></div>
+      <form class="ai-f" id="aiForm"><textarea id="aiIn" rows="1" placeholder="Escribe tu pregunta" aria-label="Tu pregunta"></textarea><button class="btn-primary" type="submit" id="aiSend">Enviar</button></form>
+    </section>
   </div>
 </div>
 
@@ -469,6 +503,103 @@ tr.done .tt{text-decoration:line-through}
     else if(a==="dec") guardar("decisiones",el.dataset.id,{[el.dataset.k]:el.value}).then(renderKpis);
     else if(a==="tarea") guardar("tareas",el.dataset.id,{hecho:el.checked}).then(render);
   });
+
+  // ---------- asistente (función boda-asistente: Claude en el servidor, la clave de la API nunca llega aquí) ----------
+  const AI={msgs:(()=>{try{return JSON.parse(sessionStorage.getItem("boda-ai")||"[]");}catch(e){return [];}})(),busy:false};
+  const aiSave=()=>{try{sessionStorage.setItem("boda-ai",JSON.stringify(AI.msgs.slice(-40)));}catch(e){}};
+  const ETIQ={estado:"Estado",visita:"Visita",votos:"Votos",importante:"Para vosotros",javier:"Javier",laura:"Laura",decision:"Decisión final",texto:"Tarea",quien:"Quién",fecha:"Fecha",hecho:"Hecha"};
+  function md(t){
+    const inl=x=>esc(x).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+    const out=[]; const L=String(t||"").split("\n"); let i=0;
+    while(i<L.length){
+      const l=L[i];
+      if(/^\s*\|/.test(l)){
+        const rows=[]; while(i<L.length&&/^\s*\|/.test(L[i])){ rows.push(L[i]); i++; }
+        const cel=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+        const body=rows.filter(r=>!/^\s*\|?[\s:|-]+\|?\s*$/.test(r)).map(cel);
+        if(body.length){ out.push(`<div class="tw"><table><thead><tr>${body[0].map(c=>`<th class="l">${inl(c)}</th>`).join("")}</tr></thead><tbody>${body.slice(1).map(r=>`<tr>${r.map(c=>`<td class="l">${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`); }
+        continue;
+      }
+      if(/^\s*[-*•]\s+/.test(l)){
+        const it=[]; while(i<L.length&&/^\s*[-*•]\s+/.test(L[i])){ it.push(L[i].replace(/^\s*[-*•]\s+/,"")); i++; }
+        out.push(`<ul>${it.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`); continue;
+      }
+      if(!l.trim()){ i++; continue; }
+      const p=[]; while(i<L.length&&L[i].trim()&&!/^\s*\|/.test(L[i])&&!/^\s*[-*•]\s+/.test(L[i])){ p.push(inl(L[i].replace(/^#+\s*/,""))); i++; }
+      out.push(`<p>${p.join("<br>")}</p>`);
+    }
+    return out.join("");
+  }
+  function valorTxt(k,v){
+    if(k==="votos") return `J ${Number(v.javier)||"–"} · L ${Number(v.laura)||"–"}`;
+    if(k==="hecho") return v?"Sí":"No";
+    if((k==="visita"||k==="fecha")&&v) return new Date(v+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});
+    return v===""?"(vacío)":String(v);
+  }
+  function aiCambio(c,mi,ci){
+    const filas=Object.entries(c.data).filter(([k])=>ETIQ[k]).map(([k,v])=>`<div><span class="k">${ETIQ[k]}</span><br>${esc(valorTxt(k,v)).slice(0,600)}</div>`).join("");
+    const col={fincas:"Finca",decisiones:"Decisión",tareas:c.nuevo?"Tarea nueva":"Tarea"}[c.coleccion]||"";
+    const btn=c.hecho?`<span class="st resp">Aplicado</span>`:c.descartado?`<span class="muted">Descartado</span>`
+      :editor()?`<button type="button" class="btn-primary" data-ai="aplicar" data-m="${mi}" data-c="${ci}">Aplicar</button><button type="button" data-ai="descartar" data-m="${mi}" data-c="${ci}">Descartar</button>`
+      :`<span class="muted">Para aplicarlo entra con la clave de edición.</span>`;
+    return `<div class="ai-chg ${c.hecho||c.descartado?"done":""}"><div><span class="k">${col}</span> <b>${esc(c.nombre||c.id)}</b></div><div>${esc(c.resumen)}</div>${filas}<div class="row">${btn}</div></div>`;
+  }
+  function aiRender(){
+    const log=$("#aiLog");
+    let h=AI.msgs.map((m,mi)=>m.role==="user"?`<div class="ai-m u">${esc(m.content)}</div>`
+      :`<div class="ai-m a ${m.err?"err":""}">${md(m.content)}</div>${(m.cambios||[]).map((c,ci)=>aiCambio(c,mi,ci)).join("")}`).join("");
+    if(!AI.msgs.length){
+      const S1=["¿Qué fincas salen por menos de 25.000 € con 130 invitados en temporada media?","Compara las 3 fincas con más votos","¿Qué tareas están pendientes y quién las tiene?","¿Qué decisiones nos faltan por tomar?"];
+      h=`<div class="ai-m a"><p>Pregúntame lo que quieras sobre las fincas, los precios, las tareas o las decisiones. ${editor()?"También puedo preparar cambios, y tú decides si los aplicas.":""}</p></div><div class="ai-sug">${S1.map(s=>`<button type="button" data-ai="sug">${esc(s)}</button>`).join("")}</div>`;
+    }
+    if(AI.busy) h+=`<div class="ai-m a muted"><span class="ai-dots">Pensando</span></div>`;
+    log.innerHTML=h; log.scrollTop=log.scrollHeight;
+    $("#aiSend").disabled=AI.busy;
+  }
+  async function aiEnviar(texto){
+    texto=String(texto||"").trim(); if(!texto||AI.busy) return;
+    AI.msgs.push({role:"user",content:texto}); AI.busy=true; aiSave(); aiRender();
+    // al modelo solo le van los textos; los cambios propuestos se resumen en una línea
+    const hist=AI.msgs.filter(m=>!m.err).slice(-20).map(m=>({role:m.role,content:m.content+((m.cambios||[]).length?"\n\n[Propuse: "+m.cambios.map(c=>c.resumen+(c.hecho?" (aplicado)":c.descartado?" (descartado)":" (pendiente)")).join("; ")+"]":"")}));
+    let msg;
+    try{
+      const r=await fetch(SUPABASE_URL+"/functions/v1/boda-asistente",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({password:S.pw,mensajes:hist})});
+      const j=await r.json().catch(()=>null);
+      if(r.ok&&j&&typeof j.respuesta==="string") msg={role:"assistant",content:j.respuesta,cambios:Array.isArray(j.cambios)?j.cambios:[]};
+      else{
+        const e=j&&j.error;
+        msg={role:"assistant",err:true,content:e==="tope_diario"?"Hoy ya se ha llegado al tope de preguntas. Mañana vuelve a funcionar.":e==="clave"?"La clave ya no es válida. Sal y vuelve a entrar.":e==="intentos"?"Demasiados intentos con clave incorrecta. Espera 10 minutos.":"No he podido responder ahora. Prueba otra vez en un momento."};
+      }
+    }catch(e){ msg={role:"assistant",err:true,content:"Sin conexión. Revisa internet y prueba otra vez."}; }
+    AI.msgs.push(msg); AI.busy=false; aiSave(); aiRender();
+  }
+  async function aiAplicar(mi,ci,btn){
+    const c=AI.msgs[mi]&&AI.msgs[mi].cambios&&AI.msgs[mi].cambios[ci]; if(!c||!editor()) return;
+    if(!["fincas","decisiones","tareas"].includes(c.coleccion)||!c.data||typeof c.data!=="object") return;
+    btn.disabled=true; btn.textContent="Guardando…";
+    try{
+      await rpc("boda_guardar",{p_password:S.pw,p_coleccion:c.coleccion,p_id:c.id,p_data:c.data});
+      const o=S[c.coleccion].find(x=>x.id===c.id);
+      if(o) Object.assign(o,c.data); else S[c.coleccion].push({id:c.id,...c.data});
+      c.hecho=true; aiSave(); render(); aiRender();
+    }catch(e){ btn.disabled=false; btn.textContent="Aplicar"; alertaAi(e.message==="intentos"?"Demasiados intentos, espera 10 minutos.":"No se ha podido guardar. Prueba otra vez."); }
+  }
+  function alertaAi(t){ AI.msgs.push({role:"assistant",err:true,content:t}); aiSave(); aiRender(); }
+  function aiAbrir(){ $("#ai").hidden=false; $("#aiFab").hidden=true; aiRender(); $("#aiIn").focus(); }
+  function aiCerrar(){ $("#ai").hidden=true; $("#aiFab").hidden=false; $("#aiFab").focus(); }
+  $("#aiFab").addEventListener("click",aiAbrir);
+  $("#aiX").addEventListener("click",aiCerrar);
+  $("#aiNueva").addEventListener("click",()=>{ if(AI.busy) return; AI.msgs=[]; aiSave(); aiRender(); $("#aiIn").focus(); });
+  $("#aiForm").addEventListener("submit",e=>{ e.preventDefault(); const v=$("#aiIn").value; $("#aiIn").value=""; aiEnviar(v); });
+  $("#aiIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $("#aiForm").requestSubmit(); } });
+  $("#ai").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); aiCerrar(); } });
+  $("#aiLog").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-ai]"); if(!b) return;
+    if(b.dataset.ai==="sug") aiEnviar(b.textContent);
+    else if(b.dataset.ai==="aplicar") aiAplicar(Number(b.dataset.m),Number(b.dataset.c),b);
+    else if(b.dataset.ai==="descartar"){ const c=AI.msgs[Number(b.dataset.m)].cambios[Number(b.dataset.c)]; c.descartado=true; aiSave(); aiRender(); }
+  });
+  $("#logout").addEventListener("click",()=>{ AI.msgs=[]; aiSave(); aiCerrar(); });
 
   const guardada=getPw();
   if(guardada) entrar(guardada,true); else mostrarLogin("");
