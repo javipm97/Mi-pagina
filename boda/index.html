@@ -52,6 +52,10 @@ nav.tabs .c{font-weight:500;margin-left:4px;font-size:12px}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:99px;overflow:hidden;background:var(--surface)}
 .seg button{border:none;border-radius:0;padding:5px 12px;font-variant-numeric:tabular-nums;background:none}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.seg.meses{flex-wrap:wrap;border-radius:12px;max-width:100%}
+.seg.meses button{padding:5px 9px}
+.mx tr.cur td{box-shadow:inset 0 2px 0 var(--ink),inset 0 -2px 0 var(--ink)}
+.mx tr.cur td.fn{font-weight:700}
 .lbl{font-size:12px;color:var(--muted)}
 .spacer{flex:1}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:0 0 14px}
@@ -79,10 +83,10 @@ nav.tabs .c{font-weight:500;margin-left:4px;font-size:12px}
 .price b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:6px}
 .price b.plain{padding:0;background:none;color:var(--ink)}
 .price span{font-size:12.5px;color:var(--muted)}
-.szs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
-.sz{border-radius:7px;padding:4px 6px;text-align:center;background:var(--sunk);font-variant-numeric:tabular-nums;border:1px solid transparent}
+.szs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:8px}
+.sz{border-radius:6px;padding:3px 2px;text-align:center;background:var(--sunk);font-variant-numeric:tabular-nums;border:1px solid transparent}
 .sz span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;opacity:.8;font-weight:600}
-.sz b{font-size:13px}
+.sz b{font-size:12px}
 .sz.cur{border-color:currentColor}
 .chips{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12px;color:var(--muted)}
 .chips b{color:var(--ink);font-weight:600}
@@ -232,20 +236,22 @@ tr.done .tt{text-decoration:line-through}
   "use strict";
   const SUPABASE_URL="https://mwsapcjzubisdszmwswp.supabase.co";
   const SUPABASE_KEY="sb_publishable_oe1TNOb-Y-Lu3jYI8wr5XA_nLDluFOf";
-  const MESES=[["alta","Alta"],["media","Media"],["baja","Baja"]];
+  const MESES=[["1","Ene"],["2","Feb"],["3","Mar"],["4","Abr"],["5","May"],["6","Jun"],["7","Jul"],["8","Ago"],["9","Sep"],["10","Oct"],["11","Nov"],["12","Dic"]];
+  const MESN=["","enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const INV=[120,130,140,150];
   const ESTADOS=["Por contactar","Correo listo","Correo enviado","Han respondido","Visita prevista","Visitada","Favorita","Descartada"];
   const S={fincas:[],decisiones:[],tareas:[],config:{},updated:null,rol:"lector",pw:""};
   const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}};
   const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
   const YO={w:ls("boda-yo","")};
-  const UI={tab:ls("boda-tab","fincas"),inv:Number(ls("boda-inv","130")),mes:(v=>["alta","media","baja"].includes(v)?v:"alta")(ls("boda-mes","alta")),orden:ls("boda-orden","precio"),ocultar:ls("boda-ocultar","1")==="1",abierta:"",neto:ls("boda-neto","1")==="1"};
+  const UI={tab:ls("boda-tab","fincas"),inv:Number(ls("boda-inv","130")),mes:(v=>MESES.some(([m])=>m===v)?v:"6")(ls("boda-mes","6")),orden:ls("boda-orden","precio"),ocultar:ls("boda-ocultar","1")==="1",abierta:"",neto:ls("boda-neto","1")==="1"};
   if(!INV.includes(UI.inv)) UI.inv=130;
 
   const $=s=>document.querySelector(s);
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
   const eur=v=>v==null?"":Math.round(v).toLocaleString("es-ES")+" €";
+  const kc=v=>v==null?"":(Math.round(v/100)/10).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1});
   const k=v=>v==null?"":(Math.round(v/100)/10).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+" k";
   const getPw=()=>ls("boda-clave","");
   const setPw=v=>{ try{ v?localStorage.setItem("boda-clave",v):localStorage.removeItem("boda-clave"); }catch(e){} };
@@ -297,7 +303,7 @@ tr.done .tt{text-decoration:line-through}
   // ---------- cálculo ----------
   // total sábado con IVA: menú (10 %) por invitado, plazas hasta el mínimo, fijo (alquiler, DJ...) al 21 % salvo ivaF
   function total(f,mes,n){
-    const d=f.n&&f.n.m&&f.n.m[mes]; if(!d) return null;
+    const d=f.n&&f.n.meses&&f.n.meses[mes]; if(!d) return null;
     if(d.tot!=null) return n<=(d.min||0)?{v:d.tot,c:d.c}:null;
     const mn=d.min||0, eff=Math.max(n,mn), falta=eff-n;
     const pp=n*d.pp+falta*(d.fa!=null?d.fa:d.pp);
@@ -305,7 +311,7 @@ tr.done .tt{text-decoration:line-through}
     const ivaF=1+((f.n.ivaF!=null?f.n.ivaF:21)/100);
     return {v:pp*1.10+fx*ivaF,c:d.c};
   }
-  const minMes=(f,mes)=>{ const d=f.n&&f.n.m&&f.n.m[mes]; return d?d.min:undefined; };
+  const minMes=(f,mes)=>{ const d=f.n&&f.n.meses&&f.n.meses[mes]; return d?d.min:undefined; };
   const regalo=()=>Number(S.config.regalo)||150;
   // lo que se ve: neto (total menos regalos) o total
   const ver=(t,n)=>t?{v:UI.neto?t.v-regalo()*n:t.v,c:t.c,b:t.v}:null;
@@ -320,7 +326,7 @@ tr.done .tt{text-decoration:line-through}
   const voto=(f,w)=>{ const v=Number((f.votos||{})[w])||0; return v?String(v):'<span class="nd">–</span>'; };
   const score=f=>{ const v=f.votos||{}; return (Number(v.javier)||0)+(Number(v.laura)||0); };
   function rangoMin(f){
-    const m=f.n&&f.n.m; const xs=m?Object.values(m).map(d=>d.min).filter(x=>x!=null):[];
+    const m=f.n&&f.n.meses; const xs=m?Object.values(m).map(d=>d.min).filter(x=>x!=null):[];
     if(xs.length){ const a=Math.min(...xs),b=Math.max(...xs); return a===b?String(a):a+"–"+b; }
     return f.n&&f.n.minS!=null?String(f.n.minS):'<span class="q">?</span>';
   }
@@ -329,7 +335,7 @@ tr.done .tt{text-decoration:line-through}
   // ---------- vistas ----------
   function renderKpis(){
     const act=S.fincas.filter(f=>f.estado!=="Descartada");
-    const conPrecio=act.filter(f=>f.n&&f.n.m).length;
+    const conPrecio=act.filter(f=>f.n&&f.n.meses).length;
     const resp=act.filter(f=>["Han respondido","Visita prevista","Visitada","Favorita"].includes(f.estado)).length;
     const visitas=act.filter(f=>f.estado==="Visita prevista").length;
     const fecha=(S.decisiones.find(d=>d.id==="fecha")||{}).decision||"Pendiente";
@@ -354,12 +360,12 @@ tr.done .tt{text-decoration:line-through}
     return `<div class="gal"><div class="track">${fs.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>${pill}${nav}</div>`;
   }
   function ficha(f){
-    const n=f.n||{}, sel=ver(total(f,UI.mes,UI.inv),UI.inv), lbl=(MESES.find(([m])=>m===UI.mes)||[])[1]||"";
+    const n=f.n||{}, sel=ver(total(f,UI.mes,UI.inv),UI.inv), lbl=MESN[Number(UI.mes)]||"";
     let precio, szs="";
-    if(n.m){
-      precio=sel?`<div class="price"><b class="${tone(sel.b)}">${sel.c?"":"≈"}${k(sel.v)}</b><span>${UI.neto?`neto · total ${k(sel.b)}`:`${Math.round(sel.v/UI.inv)} €/inv`} · ${UI.inv} inv. · ${lbl.toLowerCase()}</span></div>`
-                :`<div class="price"><b class="plain nd">—</b><span>Sin tarifa en temporada ${lbl.toLowerCase()}</span></div>`;
-      szs=`<div class="szs">${MESES.map(([m,l])=>{const x=ver(total(f,m,UI.inv),UI.inv);return `<div class="sz ${x?tone(x.b):""} ${m===UI.mes?"cur":""}"><span>${l}</span><b>${x?k(x.v):"—"}</b></div>`;}).join("")}</div>`;
+    if(n.meses){
+      precio=sel?`<div class="price"><b class="${tone(sel.b)}">${sel.c?"":"≈"}${k(sel.v)}</b><span>${UI.neto?`neto · total ${k(sel.b)}`:`${Math.round(sel.v/UI.inv)} €/inv`} · ${UI.inv} inv. · ${lbl}</span></div>`
+                :`<div class="price"><b class="plain nd">—</b><span>Sin tarifa para ${lbl}</span></div>`;
+      szs=`<div class="szs">${MESES.map(([m,l])=>{const x=ver(total(f,m,UI.inv),UI.inv);return `<div class="sz ${x?tone(x.b):""} ${m===UI.mes?"cur":""}"><span>${l}</span><b>${x?kc(x.v):"—"}</b></div>`;}).join("")}</div>`;
     } else {
       precio=`<div class="price"><b class="plain">${n.ref?esc(n.ref)+" €/inv":'<span class="nd">Sin precio</span>'}</b><span>${n.ref?"referencia Bodas.net":"pendiente de dosier"}</span></div>`;
     }
@@ -375,9 +381,9 @@ tr.done .tt{text-decoration:line-through}
     let list=S.fincas.slice();
     if(UI.ocultar) list=list.filter(f=>f.estado!=="Descartada");
     list.sort((a,b)=>claveOrden(a)-claveOrden(b)||(a.orden||99)-(b.orden||99));
-    const seg=(arr,cur,act)=>`<span class="seg">${arr.map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join("")}</span>`;
+    const seg=(arr,cur,act,cl="")=>`<span class="seg ${cl}">${arr.map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join("")}</span>`;
     const bar=`<div class="bar">
-      <span class="lbl">Temporada</span>${seg(MESES,UI.mes,"mes")}
+      <span class="lbl">Mes</span>${seg(MESES,UI.mes,"mes","meses")}
       <span class="lbl">Invitados</span>${seg(INV.map(n=>[n,n]),UI.inv,"inv")}
       <span class="lbl">Coste</span>${seg([["1","Neto"],["0","Total"]],UI.neto?"1":"0","neto")}
       <span class="spacer"></span>
@@ -400,10 +406,9 @@ tr.done .tt{text-decoration:line-through}
   function detalle(f){
     const n=f.n||{};
     const C=[["Tarifa",n.y||"?"],["Reserva",n.resv!=null?eur(n.resv):"?"],["¿Se devuelve?",n.reemb===0?"No":n.reemb===1?"Sí":"?"],["Pago final",n.pago!=null?(n.pago?n.pago+" días antes":"El día"):"?"],
-      ["Mín. sábado",n.m?rangoMin(f).replace(/<[^>]+>/g,""):(n.minS!=null?n.minS:"?")],["Coche",n.t!=null?n.t+" min":"?"],["Votos J · L",(Number((f.votos||{}).javier)||"–")+" · "+(Number((f.votos||{}).laura)||"–")],["Visita",f.visita?new Date(f.visita+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"–"]];
+      ["Mín. sábado",n.meses?rangoMin(f).replace(/<[^>]+>/g,""):(n.minS!=null?n.minS:"?")],["Coche",n.t!=null?n.t+" min":"?"],["Votos J · L",(Number((f.votos||{}).javier)||"–")+" · "+(Number((f.votos||{}).laura)||"–")],["Visita",f.visita?new Date(f.visita+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"–"]];
     const cells=`<div class="cells">${C.map(([l,v])=>`<div class="cell"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>`;
-    const mx=n.m?`<div class="mx"><table><thead><tr><th class="l">Invitados${UI.neto?`<div class="sub">neto (−${regalo()} €/inv)</div>`:""}</th>${MESES.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>${INV.map(x=>`<tr><td class="l fn">${x}</td>${MESES.map(([m])=>cellTot(ver(total(f,m,x),x))).join("")}</tr>`).join("")}
-      <tr><td class="l muted">€/inv (130)</td>${MESES.map(([m])=>{const t=total(f,m,130);return `<td class="muted">${t?Math.round(t.v/130):"—"}</td>`;}).join("")}</tr></tbody></table></div>`:"";
+    const mx=n.meses?`<div class="mx"><table><thead><tr><th class="l">Mes${UI.neto?`<div class="sub">neto (−${regalo()} €/inv)</div>`:""}</th>${INV.map(x=>`<th>${x} inv.</th>`).join("")}<th>€/inv (130)</th><th>Mín.</th></tr></thead><tbody>${MESES.map(([m,l])=>{const t=total(f,m,130), mn=minMes(f,m);return `<tr class="${m===UI.mes?"cur":""}"><td class="l fn">${l}</td>${INV.map(x=>cellTot(ver(total(f,m,x),x))).join("")}<td class="muted">${t?Math.round(t.v/130):"—"}</td><td class="muted">${n.meses[m]?(mn||"–"):"—"}</td></tr>`;}).join("")}</tbody></table></div>`:"";
     const fotos=safeUrl(f.fotos), web=safeUrl(f.web);
     const links=`<div class="links">${fotos?`<a href="${esc(fotos)}" target="_blank" rel="noopener noreferrer">Más fotos y opiniones ↗</a>`:""}${web?`<a href="${esc(web)}" target="_blank" rel="noopener noreferrer">Web ↗</a>`:""}${/@/.test(f.email||"")?`<span class="muted">${esc(f.email)}</span>`:""}</div>`;
     let ed="";
@@ -416,7 +421,7 @@ tr.done .tt{text-decoration:line-through}
     }
     const N=[["Precio","precioTxt"],["Incluye","incluye"],["Mínimos","minimo"],["Para vosotros","importante"],["Opiniones","opiniones"]].filter(([,kk])=>f[kk]);
     const notes=N.length?`<details class="notes"><summary>Notas del dosier</summary><dl>${N.map(([l,kk])=>`<div><dt>${l}</dt><dd>${esc(f[kk])}</dd></div>`).join("")}</dl></details>`:"";
-    const tm=n.tm?`<div class="muted" style="font-size:12px">Temporadas de la finca: ${esc(n.tm)}</div>`:"";
+    const tm=n.tm?`<div class="muted" style="font-size:12px">Precios por mes según el dosier: ${esc(n.tm)}</div>`:"";
     return `<div class="det-grid">${cells}${tm}${mx}${links}${ed}${notes}</div>`;
   }
   function viewDecisiones(){
@@ -549,7 +554,7 @@ tr.done .tt{text-decoration:line-through}
     let h=AI.msgs.map((m,mi)=>m.role==="user"?`<div class="ai-m u">${esc(m.content)}</div>`
       :`<div class="ai-m a ${m.err?"err":""}">${md(m.content)}</div>${(m.cambios||[]).map((c,ci)=>aiCambio(c,mi,ci)).join("")}`).join("");
     if(!AI.msgs.length){
-      const S1=["¿Qué fincas salen por menos de 25.000 € con 130 invitados en temporada media?","Compara las 3 fincas con más votos","¿Qué tareas están pendientes y quién las tiene?","¿Qué decisiones nos faltan por tomar?"];
+      const S1=["¿Qué fincas salen por menos de 25.000 € con 130 invitados en junio?","Compara las 3 fincas con más votos","¿Qué tareas están pendientes y quién las tiene?","¿Qué decisiones nos faltan por tomar?"];
       h=`<div class="ai-m a"><p>Pregúntame lo que quieras sobre las fincas, los precios, las tareas o las decisiones. ${editor()?"También puedo preparar cambios, y tú decides si los aplicas.":""}</p></div><div class="ai-sug">${S1.map(s=>`<button type="button" data-ai="sug">${esc(s)}</button>`).join("")}</div>`;
     }
     if(AI.busy) h+=`<div class="ai-m a muted"><span class="ai-dots">Pensando</span></div>`;
