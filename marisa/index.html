@@ -116,6 +116,10 @@ h2.sec{font-size:26px}
 .bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:6px}
 .tile{min-height:56px;padding:8px 16px;border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;background:var(--card);font-size:23px;font-weight:600}
 .tile.used{visibility:hidden}
+.tile{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile.ghost{position:fixed;z-index:20;pointer-events:none;margin:0;transform:scale(1.08);box-shadow:0 10px 24px rgba(74,46,58,.25);border-color:var(--pink)}
+.tile.dragging{opacity:.3}
+.tile.slot{border-style:dashed;border-color:var(--pink);background:var(--pink-soft);color:transparent}
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pairs .col{display:flex;flex-direction:column;gap:12px}
 .pairs .opt{text-align:center;padding:10px;font-size:21px}
@@ -663,21 +667,57 @@ function exFichas(e, item) {
   }
   const elegido = [];
   const ans = $app.querySelector("#ans"), btn = $app.querySelector("#comprobar");
+  const cerrado = () => $app.querySelector("#foot").classList.length > 1;
   const pintar = () => {
     ans.innerHTML = elegido.map(f => `<button class="tile" data-a="${f.i}">${esc(f.w)}</button>`).join("");
     $app.querySelectorAll("#bank .tile").forEach(t => t.classList.toggle("used", elegido.some(f => f.i == t.dataset.i)));
-    ans.querySelectorAll(".tile").forEach(t => t.onclick = () => {
-      if ($app.querySelector("#foot").classList.length > 1) return;
-      const k = elegido.findIndex(f => f.i == t.dataset.a); elegido.splice(k, 1); pintar();
-    });
+    ans.querySelectorAll(".tile").forEach(t => arrastrable(t, fichas.find(x => x.i == t.dataset.a), true));
     btn.disabled = !elegido.length;
   };
-  $app.querySelectorAll("#bank .tile").forEach(t => t.onclick = () => {
-    if ($app.querySelector("#foot").classList.length > 1) return;
-    const f = fichas.find(x => x.i == t.dataset.i);
-    if (elegido.includes(f)) return;
-    elegido.push(f); if (!escuchar) hablar(f.w); pintar();
-  });
+  // Tocar: añade al final o quita. Arrastrar: coloca la ficha entre otras o la cambia de sitio.
+  function arrastrable(el, f, enRespuesta) {
+    el.addEventListener("pointerdown", ev => {
+      if (cerrado() || (!enRespuesta && elegido.includes(f))) return;
+      ev.preventDefault();
+      const x0 = ev.clientX, y0 = ev.clientY, r = el.getBoundingClientRect();
+      let fantasma = null, hueco = null;
+      const mover = m => {
+        if (!fantasma) {
+          if (Math.hypot(m.clientX - x0, m.clientY - y0) < 8) return;
+          fantasma = el.cloneNode(true); fantasma.classList.add("ghost");
+          fantasma.style.width = r.width + "px"; document.body.appendChild(fantasma);
+          el.classList.add("dragging");
+          hueco = document.createElement("span"); hueco.className = "tile slot"; hueco.textContent = f.w;
+        }
+        fantasma.style.left = (m.clientX - r.width / 2) + "px"; fantasma.style.top = (m.clientY - r.height / 2) + "px";
+        if (sobre(ans, m.clientX, m.clientY)) {
+          const resto = [...ans.querySelectorAll(".tile:not(.slot):not(.dragging)")];
+          const antes = resto.find(t => { const b = t.getBoundingClientRect(); return m.clientY < b.top || (m.clientY <= b.bottom && m.clientX < b.left + b.width / 2); });
+          ans.insertBefore(hueco, antes || null);
+        } else if (hueco.parentNode) hueco.remove();
+      };
+      const soltar = u => {
+        window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", soltar);
+        if (!fantasma) { // fue un toque
+          if (enRespuesta) elegido.splice(elegido.indexOf(f), 1);
+          else { elegido.push(f); if (!escuchar) hablar(f.w); }
+          return pintar();
+        }
+        fantasma.remove(); el.classList.remove("dragging");
+        if (u.type === "pointercancel") return pintar();
+        if (enRespuesta) elegido.splice(elegido.indexOf(f), 1);
+        if (hueco.parentNode) {
+          const pos = [...ans.querySelectorAll(".tile:not(.dragging)")].indexOf(hueco);
+          elegido.splice(pos, 0, f);
+          if (!enRespuesta && !escuchar) hablar(f.w);
+        }
+        pintar();
+      };
+      window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar); window.addEventListener("pointercancel", soltar);
+    });
+  }
+  const sobre = (box, x, y) => { const b = box.getBoundingClientRect(); return x >= b.left - 10 && x <= b.right + 10 && y >= b.top - 30 && y <= b.bottom + 30; };
+  $app.querySelectorAll("#bank .tile").forEach(t => arrastrable(t, fichas.find(x => x.i == t.dataset.i), false));
   btn.onclick = () => {
     const ok = norm(elegido.map(f => f.w).join(" ")) === norm(correctas.join(" "));
     resultado(ok, item, { solucion: e.respuesta });
