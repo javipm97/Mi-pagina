@@ -193,7 +193,10 @@ li.done .t, li.done .b { opacity: .45; }
 
 /* Empleo */
 .job { padding: 22px; margin-bottom: 12px; }
-.job h3 { font-size: 20px; line-height: 1.28; letter-spacing: -.02em; margin: 6px 0 4px; }
+.area-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 28px 4px 12px; }
+.area-head .small { flex: none; }
+.area-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+.job h4 { font-weight: 700; font-size: 20px; line-height: 1.28; letter-spacing: -.02em; margin: 6px 0 4px; }
 .job .co { color: var(--ink-2); font-size: 15px; margin: 0; }
 .job .why { margin: 14px 0 0; font-size: 16px; line-height: 1.45; }
 .job .money { margin: 12px 0 0; font-size: 15px; font-weight: 600; }
@@ -665,6 +668,12 @@ function renderCorreo() {
 }
 
 // ---------- Empleo ----------
+// Dos apartados: la IA marca cada oferta con area "consultoria" o "fondos"; los resúmenes antiguos no lo traen.
+const AREAS = [
+  { id: "consultoria", titulo: "Consultoría de estrategia", nota: "Primera opción", vacio: "Hoy no había ofertas de consultoría que merezcan la pena." },
+  { id: "fondos", titulo: "Fondos privados", nota: "Segunda opción", vacio: "Hoy no había ofertas de fondos ni de sus empresas que merezcan la pena." },
+];
+const areaDe = (o) => o.area === "fondos" || o.area === "consultoria" ? o.area : (/private equity|alvarez/i.test((o.puesto || "") + " " + (o.empresa || "")) ? "fondos" : "consultoria");
 const jobKey = (o) => "empleo:" + (safeUrl(o.url) || (o.empresa + "|" + o.puesto));
 function renderEmpleo() {
   const r = pick("empleo"), el = $("#v-empleo");
@@ -681,16 +690,16 @@ function renderEmpleo() {
     h += `<div class="glass panel"><p class="lede">${esc(r.data?.resumen || r.headline || "")}</p></div>`;
     list = arr(r.data?.ofertas);
   }
-  if (!list.length) h += emptyBox(jobFilter === "guardadas" ? "Aún no has guardado ninguna oferta." : "Hoy no había ofertas que merezcan la pena.");
+  if (!list.length && jobFilter === "guardadas") h += emptyBox("Aún no has guardado ninguna oferta.");
   const visible = list.filter(o => marks.get(jobKey(o)) !== "descartada");
   const hidden = list.length - visible.length;
-  h += visible.map((o, idx) => {
+  const tarjeta = (o, idx) => {
     const k = jobKey(o), st = marks.get(k), u = safeUrl(o.url), jid = "job-" + idx;
     const tags = [o.nueva ? '<span class="label good">Nueva</span>' : "", ...arr(o.marcas).map(m => `<span class="label acc">${esc(m)}</span>`), o.tiro_largo ? '<span class="label">Tiro largo</span>' : "", o.ruta ? `<span class="label">${esc(o.ruta)}</span>` : ""].filter(Boolean).join("");
     return `<article class="glass job" aria-labelledby="${jid}">
       <div class="job-top">${logo(o)}<div><div class="who">${esc(o.empresa || "")}</div><p class="co">${esc(o.ciudad || "")}${o.publicada ? ` <span class="faint">· ${esc(o.publicada)}</span>` : ""}</p></div></div>
       ${tags ? `<div class="tags" style="margin-top:14px">${tags}</div>` : ""}
-      <h3 id="${jid}">${esc(o.puesto || "Oferta")}</h3>
+      <h4 id="${jid}">${esc(o.puesto || "Oferta")}</h4>
       ${o.por_que ? `<p class="why">${esc(o.por_que)}</p>` : ""}
       ${o.sueldo ? `<p class="money">${esc(o.sueldo)}</p>` : ""}
       ${(o.punto_flojo || o.condiciones) ? `<details><summary>Más detalles</summary><dl>
@@ -702,7 +711,17 @@ function renderEmpleo() {
         <button class="btn" type="button" data-mark="${esc(k)}" data-val="guardada" aria-pressed="${st === "guardada"}">${I.star}${st === "guardada" ? "Guardada" : "Guardar"}</button>
         <button class="btn" type="button" data-mark="${esc(k)}" data-val="descartada" aria-label="Descartar ${esc(o.puesto || "")}">Descartar</button>
       </div></article>`;
-  }).join("");
+  };
+  const radar = jobFilter === "todas" ? arr(r?.data?.empresas) : [];
+  let n = 0;
+  AREAS.forEach(a => {
+    const suyas = list.filter(o => areaDe(o) === a.id), ven = visible.filter(o => areaDe(o) === a.id), emp = radar.filter(x => areaDe(x) === a.id);
+    if (jobFilter === "guardadas" && !ven.length) return;
+    h += `<section aria-labelledby="area-${a.id}"><div class="area-head"><h3 id="area-${a.id}">${a.titulo}</h3><span class="small faint">${a.nota}</span></div>`;
+    h += ven.length ? ven.map(o => tarjeta(o, n++)).join("") : (suyas.length ? "" : emptyBox(a.vacio));
+    if (emp.length) h += `<div class="glass panel"><p class="group-title">Empresas que te pueden encajar</p><ul class="rows">${emp.map(x => { const u = safeUrl(x.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">` : ""}<div class="t">${esc(x.nombre || "")}</div><div class="m">${esc([x.tipo, x.ciudad].filter(Boolean).join(" · "))}</div>${x.por_que ? `<p class="b">${esc(x.por_que)}</p>` : ""}${x.novedad ? `<p class="b" style="color:var(--ink)">→ ${esc(x.novedad)}</p>` : ""}${u ? NEWTAB + "</a>" : ""}</li>`; }).join("")}</ul></div>`;
+    h += `</section>`;
+  });
   if (hidden) h += `<p class="small faint" style="text-align:center">${hidden} descartada${hidden > 1 ? "s" : ""}. <button class="linkish" type="button" data-undiscard="1">Mostrar</button></p>`;
   const li = jobFilter === "todas" && r ? arr(r.data?.linkedin_sin_verificar) : [];
   if (li.length) h += `<div class="glass panel"><p class="group-title">De tus alertas de LinkedIn · sin verificar</p><ul class="rows">${li.map(x => { const u = safeUrl(x.url); return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">` : ""}<div class="t">${esc(x.puesto || "Oferta")}</div><div class="m">${esc(x.empresa || "")}</div>${u ? NEWTAB + "</a>" : ""}</li>`; }).join("")}</ul></div>`;

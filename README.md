@@ -34,11 +34,14 @@ Página personal con los resúmenes diarios: correo, ofertas de trabajo, noticia
 **empleo**
 ```json
 {"resumen": "",
- "ofertas": [{"puesto": "", "url": "", "empresa": "", "ciudad": "", "pais": "", "publicada": "",
+ "ofertas": [{"area": "consultoria|fondos", "puesto": "", "url": "", "empresa": "", "ciudad": "", "pais": "", "publicada": "",
    "nueva": true, "ruta": "", "marcas": ["ESPAÑOL"], "tiro_largo": false,
    "por_que": "", "punto_flojo": "", "sueldo": "", "condiciones": ""}],
+ "empresas": [{"area": "consultoria|fondos", "nombre": "", "tipo": "", "ciudad": "", "url": "", "por_que": "", "novedad": ""}],
  "linkedin_sin_verificar": [{"puesto": "", "empresa": "", "url": ""}], "notas": ""}
 ```
+
+La página divide Empleo en dos apartados según `area`: Consultoría de estrategia y Fondos privados. `empresas` son compañías que pueden encajar aunque no tengan oferta publicada.
 
 **noticias**
 ```json
