@@ -85,7 +85,7 @@ Drills diarios para entrevistas de consultoría: cálculo mental, márgenes y P&
 
 ## Escala (`/escala/`)
 
-Juego para grupos, parecido a ito: cada uno recibe en secreto un número del 1 al 100, todos ven la misma carta de tema y hay que bajar las cartas en orden sin decir los números. 3 vidas por partida. No hace falta cuenta: se entra con nombre y el código de 4 letras de la sala (o el enlace `escala/?sala=ABCD`). Tiene acceso directo en la vista «Hoy».
+Juego para grupos, parecido a ito: cada uno recibe en secreto un número del 1 al 100, todos ven la misma carta de tema y hay que bajar las cartas en orden sin decir los números. 3 vidas por partida. No hace falta cuenta: se entra con nombre y el código de 4 letras de la sala (o el enlace `escala/?sala=ABCD`). Tiene acceso directo en la vista «Hoy», pero el juego no enlaza a la página principal a propósito: se comparte con amigos.
 
 - **Un único `escala/index.html`**, con la lista de temas dentro. Se actualiza cada 1,5 s preguntando a la base de datos.
 - **Datos:** tablas `escala_salas` y `escala_jugadores`. Nadie las lee directamente: todo pasa por las funciones `escala_crear`, `escala_unirse`, `escala_estado`, `escala_empezar`, `escala_cambiar_tema`, `escala_jugar`, `escala_pista`, `escala_quitar` y `escala_salir`. Cada navegador se identifica con un token aleatorio guardado en `localStorage`; los números de los demás solo se ven al acabar la ronda.
