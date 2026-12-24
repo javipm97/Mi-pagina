@@ -1,0 +1,78 @@
+/* Decoración de Navidad: todo cuelga de body.navidad, que se pone y se quita solo por fecha */
+body.navidad{
+  --bg:#FFF9EF; --card:#FFFDF8; --ink:#33251F; --muted:#6F5D52; --line:#E9DCC6;
+  --pink:#C4242F; --pink-dark:#8E1220; --pink-soft:#FBE7DF; --pink-mid:#E9C3B4;
+  --lav:#DDEFE3; --lav-ink:#175437; --gold:#E3A622; --gold-soft:#FFF2CF;
+  background:var(--bg);
+}
+body.navidad #app{position:relative;z-index:1;padding-top:calc(env(safe-area-inset-top) + 62px)}
+.nav-guirnalda{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:76px;background:url(nav-guirnalda.svg) center top/220px 76px repeat-x;pointer-events:none;z-index:2;filter:drop-shadow(0 4px 3px rgba(15,40,40,.25))}
+
+/* noche nevada detrás de las pantallas de menú y del final */
+.nav-noche{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none;
+  background:radial-gradient(circle at 50% 37%,#FFF6D8 0 24px,rgba(255,240,190,.22) 25px 44px,transparent 78px),
+  radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(2px 2px at 28% 12%,#fff,transparent),radial-gradient(2px 2px at 46% 26%,#FFE9A8,transparent),radial-gradient(2px 2px at 63% 13%,#fff,transparent),radial-gradient(2px 2px at 91% 36%,#fff,transparent),radial-gradient(2px 2px at 7% 44%,#FFE9A8,transparent),
+  linear-gradient(180deg,#0E2B40 0%,#174B59 55%,#3B7C86 100%)}
+.nav-noche .paisaje{position:absolute;left:0;right:0;bottom:0;height:46vh;min-height:300px;background:url(nav-paisaje.svg) center bottom/cover no-repeat}
+body.navidad:not([data-pantalla="leccion"]) .nav-noche{display:block}
+.nieve i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:nevar linear infinite}
+@keyframes nevar{to{transform:translate(var(--x),108vh)}}
+
+/* inicio */
+body.navidad .brand{color:#FFE7A6;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+body.navidad .brand img{width:52px;height:52px}
+body.navidad .pill{border-color:#E8C878}
+.escena{display:flex;flex-direction:column}
+.escena .bubble{margin:0 0 14px;border:0;box-shadow:0 8px 22px rgba(6,25,35,.28);text-align:center}
+.escena .bubble:before{display:none}
+.escena .bubble:after{left:auto;right:23%;bottom:-13px;border:14px solid transparent;border-top-color:var(--card);border-bottom:0}
+.escena .suelo{position:relative;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6px 14px}
+.escena .suelo:before{content:"";position:absolute;left:-20px;right:-20px;bottom:-30px;height:88px;border-radius:50%;background:linear-gradient(#fff,#DCEBF4)}
+.escena .suelo img{position:relative;height:clamp(150px,24vh,290px);width:auto}
+.escena .suelo .zarita{height:clamp(140px,22vh,262px);animation:bob 3s ease-in-out infinite}
+body.navidad main>.card,body.navidad .kpi,body.navidad .ach,body.navidad .row,body.navidad .install{position:relative;border-color:#E8C878;box-shadow:0 6px 18px rgba(6,25,35,.2)}
+body.navidad main>.btn{position:relative}
+body.navidad #empezar{order:1}body.navidad main>.goal{order:2}body.navidad #repasar{order:3}body.navidad .sync{order:4}
+body.navidad #empezar{margin-top:10px;border:3px solid #F1C859;min-height:76px;font-size:25px}
+body.navidad #empezar:before{content:"";position:absolute;left:8px;right:8px;top:-12px;height:24px;border-radius:14px;
+  background:radial-gradient(circle at 50% 0,#fff 0 15px,transparent 16px) 0 0/34px 24px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 12px no-repeat;filter:drop-shadow(0 2px 1px rgba(80,20,20,.25))}
+body.navidad .btn.lav{background:#1F6B45;color:#fff;box-shadow:0 5px 0 #124230}
+body.navidad main>h2,body.navidad main>h3{color:#FFF3D0;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+body.navidad .sync{align-self:center;color:#3E4F55;background:rgba(255,255,255,.82);border-radius:999px;padding:4px 14px}
+body.navidad .sync:empty{display:none}
+body.navidad .tabs{border-top:3px solid #E8C878;border-radius:22px 22px 0 0}
+body.navidad .tabs button[aria-current="page"]{background:#1F6B45;color:#fff}
+
+/* logros como bolas de Navidad, y calendario verde */
+body.navidad .ach .e{width:78px;height:78px;margin:8px auto 4px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;position:relative;background:radial-gradient(circle at 32% 28%,#FF9A92,#D3262F 45%,#8E1220);box-shadow:0 4px 8px rgba(60,10,10,.3)}
+body.navidad .ach:nth-child(3n+2) .e{background:radial-gradient(circle at 32% 28%,#8FE0AE,#1F7A4D 45%,#0F4430)}
+body.navidad .ach:nth-child(3n) .e{background:radial-gradient(circle at 32% 28%,#FFF3BE,#EDB431 45%,#A96E0C)}
+body.navidad .ach .e:before{content:"";position:absolute;top:-8px;width:16px;height:10px;border-radius:3px;background:#D9A227}
+body.navidad .ach.off{opacity:1;filter:none}
+body.navidad .ach.off .e{filter:grayscale(1);opacity:.5}
+body.navidad .cal .d{background:#F3EADA}
+body.navidad .cal .d.l1{background:#BFE0CB;color:var(--ink)}body.navidad .cal .d.l2{background:#4C9A70;color:#fff}body.navidad .cal .d.l3{background:#175437;color:#fff}
+
+/* lección: papel crema, bastón de caramelo y pizarra verde */
+body.navidad[data-pantalla="leccion"]{background:radial-gradient(circle,#F3E6CC 0 3px,transparent 4px) 0 0/44px 44px,radial-gradient(circle,#F6DCD3 0 3px,transparent 4px) 22px 22px/44px 44px,var(--bg)}
+body.navidad .lesson-top{padding-top:22px}
+body.navidad .bar{height:24px;background:#EFE3CF;border:2px solid #E1CFAF}
+body.navidad .bar i{background:repeating-linear-gradient(-45deg,#C4242F 0 12px,#fff 12px 22px);border-right:2px solid #8E1220}
+body.navidad .bar i[style="width:0%"]{border:0}
+body.navidad .lesson-top:after{content:"🎁";font-size:32px;line-height:1}
+body.navidad .coco-row img{width:104px;height:104px}
+body.navidad .grammar{background:#1B5E40;border:4px solid #E3B34A;color:#FFF9EF;box-shadow:0 8px 20px rgba(20,60,45,.25)}
+body.navidad .grammar h2{color:#FFE08A}
+body.navidad .grammar .ex{color:var(--ink)}
+body.navidad .opt.sel{border-color:#D79A1B;background:#FFF2CF;color:var(--ink)}
+body.navidad .opt.right,body.navidad .pairs .opt.done{border-color:var(--ok);background:var(--ok-soft)}
+body.navidad .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+body.navidad .answer{border-color:#D9C39B}
+body.navidad .foot{border-top-width:3px}
+
+/* final */
+body.navidad .done h1{color:#FFE7A6;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+body.navidad .done .msg{background:var(--card);border-radius:20px;padding:14px 18px;box-shadow:0 6px 18px rgba(6,25,35,.22)}
+body.navidad .done img{height:min(250px,30vh)}
+@media (prefers-reduced-motion:reduce){.nieve{display:none}.escena .suelo .zarita{animation:none}}
+body.navidad .btn:disabled{background:#E8DCC6;color:#8A7A68;box-shadow:0 5px 0 #D6C6A8}

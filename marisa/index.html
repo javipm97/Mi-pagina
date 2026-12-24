@@ -41,7 +41,7 @@ main{flex:1;padding:8px 20px 20px;display:flex;flex-direction:column;gap:18px}
 
 /* ---------- inicio ---------- */
 .hero{display:flex;align-items:flex-end;gap:12px;margin-top:6px}
-.hero img{width:120px;height:120px;flex:none;animation:bob 3s ease-in-out infinite}
+.hero img{height:170px;width:auto;flex:none;animation:bob 3s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;font-size:20px;margin-bottom:26px}
 .bubble:after{content:"";position:absolute;left:-12px;bottom:22px;border:10px solid transparent;border-right-color:var(--card);border-left:0}
@@ -154,7 +154,7 @@ h2.sec{font-size:26px}
 
 /* ---------- fin de lección ---------- */
 .done{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:24px 20px}
-.done img{width:170px;height:170px;animation:hop .8s ease-in-out infinite alternate}
+.done img{height:220px;width:auto;animation:hop .8s ease-in-out infinite alternate}
 @keyframes hop{to{transform:translateY(-12px) rotate(3deg)}}
 .done h1{font-size:32px;color:var(--pink)}
 .done .msg{font-size:22px;max-width:520px}
@@ -170,30 +170,19 @@ h2.sec{font-size:26px}
 .confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
-.loading img{width:150px;height:150px;animation:bob 1.2s ease-in-out infinite}
+.loading img{height:210px;width:auto;animation:bob 1.2s ease-in-out infinite}
 .dots:after{content:"";animation:dots 1.5s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .sync{font-size:15px;color:var(--muted);text-align:center}
-/* especial de Navidad */
-body.navidad{background:linear-gradient(180deg,#FFF5F8 0%,#FDEFF3 60%,#F3F7F5 100%)}
-body.navidad #app{padding-top:calc(env(safe-area-inset-top) + 14px)}
-.nieve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
-.nieve i{position:absolute;top:-30px;color:#fff;font-style:normal;opacity:.9;text-shadow:0 0 2px #9DB8D6,0 0 4px #B9CFE6;animation:nevar linear infinite}
-@keyframes nevar{to{transform:translate(var(--x),110vh)}}
-.luces{position:fixed;top:0;left:0;right:0;height:22px;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none;z-index:6;padding-top:env(safe-area-inset-top);background:linear-gradient(#2E6B4A,#2E6B4A) center 6px/100% 2px no-repeat}
-.luces i{width:10px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:brillo 1.5s ease-in-out infinite}
-.luces i:nth-child(4n+1){background:#D7263D}.luces i:nth-child(4n+2){background:#F5B82E}.luces i:nth-child(4n+3){background:#2E9E62}.luces i:nth-child(4n){background:#4D8FE0}
-@keyframes brillo{50%{opacity:.35}}
-body.navidad .bubble{border-color:#F3C5CF}
-body.navidad .card,body.navidad .kpi,body.navidad .ach{background-image:radial-gradient(circle at 92% 12%,rgba(215,38,61,.06) 0 22px,transparent 23px)}
 </style>
+<link rel="stylesheet" href="navidad.css?v=2">
 </head>
 <body>
 <div id="app"></div>
 <div class="confetti" id="confetti"></div>
 <script src="lecciones-base.js"></script>
 <script src="banco.js"></script>
-<script src="navidad.js"></script>
+<script src="navidad.js?v=2"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://mwsapcjzubisdszmwswp.supabase.co";
@@ -201,7 +190,8 @@ const SUPABASE_KEY = "sb_publishable_oe1TNOb-Y-Lu3jYI8wr5XA_nLDluFOf"; // clave 
 const META_DIARIA = 3;
 const NAVIDAD_HASTA = "2027-01-07"; // el especial de Navidad se quita solo este día
 const esNavidad = () => !!window.BANCO_NAVIDAD && hoy() >= "2026-12-01" && hoy() < NAVIDAD_HASTA;
-const mascota = () => esNavidad() ? "zarita-navidad.svg" : "coco.svg";
+const mascota = () => esNavidad() ? "zarita-navidad.svg" : "zarita.svg";
+const mascotaCara = () => esNavidad() ? "zarita-navidad-cara.svg" : "zarita-cara.svg";
 const LS_PROG = "marisalingo-progreso", LS_NEXT = "marisalingo-siguiente", LS_INSTALL = "marisalingo-instalar-visto";
 
 const $app = document.getElementById("app");
@@ -514,14 +504,19 @@ const ACIERTO_MAL = ["¡Casi!", "¡Uy, por poquito!", "No pasa nada, ¡a la pró
 /* ================== vistas principales ================== */
 let vista = "inicio";
 function cabecera(r) {
-  return `<div class="top"><div class="brand"><img src="${mascota()}" alt="">Marisalingo</div>
+  return `<div class="top"><div class="brand"><img src="${mascotaCara()}" alt="">Marisalingo</div>
     <div class="stats"><div class="pill fire" title="Días seguidos">🔥 ${r.racha}</div><div class="pill star" title="Puntos">⭐ ${r.xp}</div></div></div>`;
 }
 function pestanas() {
   const b = (id, ic, t) => `<button data-tab="${id}" ${vista === id ? 'aria-current="page"' : ""}><span class="ic">${ic}</span>${t}</button>`;
   return `<nav class="tabs">${b("inicio", "🏠", "Inicio")}${b("logros", "🏅", "Logros")}${b("progreso", "📈", "Progreso")}</nav>`;
 }
+function ponerPantalla(p) {
+  document.body.dataset.pantalla = p;
+  if (esNavidad()) document.querySelector("meta[name=theme-color]").content = p === "leccion" ? "#FFF9EF" : "#0E2B40";
+}
 function render() {
+  ponerPantalla("menu");
   const r = resumen();
   let html = cabecera(r) + "<main>";
   if (vista === "inicio") html += vInicio(r);
@@ -546,8 +541,10 @@ function vInicio(r) {
   const instalar = ios && !instalada && !localStorage.getItem(LS_INSTALL)
     ? `<div class="install"><div>📲 <b>Ponla en tu pantalla de inicio:</b> toca el botón Compartir <b>⬆️</b> de Safari y luego <b>«Añadir a pantalla de inicio»</b>.</div><button id="cerrar-instalar" aria-label="Cerrar">×</button></div>` : "";
   return `${instalar}
-  <div class="hero"><img src="${mascota()}" alt="Zarita"><div class="bubble">${saludo()}, <b>Marisa</b>! ${esc(frase)}</div></div>
-  <div class="card goal"><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="#F6E1E9" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${pct >= 1 ? "#2E9E62" : "#D94F80"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><span>${r.hoyN}/${META_DIARIA}</span></div>
+  ${esNavidad()
+    ? `<div class="escena"><div class="bubble">${saludo()}, <b>Marisa</b>! ${esc(frase)}</div><div class="suelo"><img src="nav-arbol.svg" alt=""><img class="zarita" src="${mascota()}" alt="Zarita"></div></div>`
+    : `<div class="hero"><img src="${mascota()}" alt="Zarita"><div class="bubble">${saludo()}, <b>Marisa</b>! ${esc(frase)}</div></div>`}
+  <div class="card goal"><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${pct >= 1 ? "var(--ok)" : "var(--pink)"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><span>${r.hoyN}/${META_DIARIA}</span></div>
     <div><h3>Meta de hoy</h3><p>${faltan ? `Te ${faltan === 1 ? "queda 1 lección" : `quedan ${faltan} lecciones`} (unos ${faltan * 6} minutos)` : "¡Conseguida! Eres un sol ☀️"}</p></div></div>
   <button class="btn" id="empezar">${r.hoyN ? "▶︎ Otra lección" : "▶︎ Empezar lección"}</button>
   ${P.errors.length >= 3 ? `<button class="btn lav" id="repasar">🔁 Repasar mis fallos <small>(${Math.min(10, P.errors.length)})</small></button>` : ""}`;
@@ -596,6 +593,7 @@ function iniciarLeccion(lec) {
   if (lec.gramatica && lec.gramatica.explicacion_es) pantallaGramatica(); else siguiente();
 }
 function marcoLeccion(cuerpo, pie) {
+  ponerPantalla("leccion");
   $app.innerHTML = `<div class="lesson-top"><button class="x" id="salir" aria-label="Salir">✕</button><div class="bar"><i style="width:${100 * L.hechos / L.total}%"></i></div></div>
     <div class="lesson-body">${cuerpo}</div><div class="foot" id="foot"><div class="fb" id="fb"></div>${pie}</div>`;
   $app.querySelector("#salir").onclick = () => { if (confirmarSalida()) { L = null; vista = "inicio"; render(); } };
@@ -606,7 +604,7 @@ function confirmarSalida() { return L.hechos === 0 || window.confirm("¿Salir de
 function pantallaGramatica() {
   const g = L.lec.gramatica;
   const ej = (g.ejemplos || []).map((x, i) => `<div class="ex"><button class="spk" data-say="${i}">🔊</button><div><b>${esc(x.en)}</b><span>${esc(x.es)}</span></div></div>`).join("");
-  marcoLeccion(`<div class="coco-row"><img src="${mascota()}" alt=""><div><div class="kind">${esc(L.lec.emoji || "📘")} Hoy aprendemos</div><h2 style="font-size:24px">${esc(L.lec.titulo || "")}</h2></div></div>
+  marcoLeccion(`<div class="coco-row"><img src="${mascotaCara()}" alt=""><div><div class="kind">${esc(L.lec.emoji || "📘")} Hoy aprendemos</div><h2 style="font-size:24px">${esc(L.lec.titulo || "")}</h2></div></div>
     <div class="grammar"><h2>${esc(g.titulo)}</h2><p>${esc(g.explicacion_es)}</p>${ej}</div>`, `<button class="btn" id="vamos">¡Vamos!</button>`);
   $app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => hablar(g.ejemplos[b.dataset.say].en));
   $app.querySelector("#vamos").onclick = siguiente;
@@ -856,6 +854,7 @@ function terminar() {
   const pct = Math.round(100 * c / n);
   const titulo = c === n ? "¡Lección perfecta!" : pick(ANIMO_FIN);
   const extra = rachaNueva && r.racha > 1 ? ` ¡Y ya llevas ${r.racha} días seguidos! 🔥` : r.hoyN === META_DIARIA ? " ¡Has cumplido la meta de hoy! 🎯" : "";
+  ponerPantalla("fin");
   $app.innerHTML = `<div class="done"><img src="${mascota()}" alt=""><h1>${esc(titulo)}</h1>
     <p class="msg">${esc(L.lec.animo_es || "¡Muy bien, Marisa!")}${esc(extra)}</p>
     <div class="row3"><div class="box xp"><b>+${x}</b><span>⭐ PUNTOS</span></div><div class="box acc"><b>${pct}%</b><span>🎯 ACIERTOS</span></div><div class="box fire"><b>${r.racha}</b><span>🔥 RACHA</span></div></div>
@@ -866,7 +865,7 @@ function terminar() {
 }
 
 function confeti() {
-  const box = document.getElementById("confetti"), cols = esNavidad() ? ["#D7263D", "#2E9E62", "#F5B82E", "#FFFFFF", "#F59BBB"] : ["#F59BBB", "#D94F80", "#F5B82E", "#B9A2E8", "#7ED6A8", "#FFD6E3"];
+  const box = document.getElementById("confetti"), cols = esNavidad() ? ["#D7263D", "#2E9E62", "#F5B82E", "#FFFFFF"] : ["#F59BBB", "#D94F80", "#F5B82E", "#B9A2E8", "#7ED6A8", "#FFD6E3"];
   for (let i = 0; i < 70; i++) {
     const p = document.createElement("i");
     p.style.left = Math.random() * 100 + "vw"; p.style.background = pick(cols);
@@ -880,18 +879,11 @@ function confeti() {
 function decorarNavidad() {
   if (!esNavidad()) return;
   document.body.classList.add("navidad");
-  const nieve = document.createElement("div"); nieve.className = "nieve"; nieve.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 36; i++) {
-    const c = document.createElement("i"); c.textContent = i % 3 ? "•" : "❄";
-    c.style.left = Math.random() * 100 + "vw"; c.style.fontSize = (i % 3 ? 10 + Math.random() * 10 : 14 + Math.random() * 12) + "px";
-    c.style.animationDuration = 8 + Math.random() * 10 + "s"; c.style.animationDelay = -Math.random() * 18 + "s";
-    c.style.setProperty("--x", (Math.random() * 60 - 30) + "px");
-    nieve.appendChild(c);
-  }
-  document.body.appendChild(nieve);
-  const luces = document.createElement("div"); luces.className = "luces"; luces.setAttribute("aria-hidden", "true");
-  luces.innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="animation-delay:${(i % 3) * .5}s"></i>`).join("");
-  document.body.appendChild(luces);
+  const copos = Array.from({ length: 45 }, () => {
+    const t = 3 + Math.random() * 7;
+    return `<i style="left:${Math.random() * 100}%;width:${t}px;height:${t}px;opacity:${.5 + Math.random() * .5};--x:${Math.random() * 80 - 40}px;animation-duration:${9 + Math.random() * 11}s;animation-delay:-${Math.random() * 20}s"></i>`;
+  }).join("");
+  document.body.insertAdjacentHTML("afterbegin", `<div class="nav-noche" aria-hidden="true"><div class="paisaje"></div><div class="nieve">${copos}</div></div><div class="nav-guirnalda" aria-hidden="true"></div>`);
 }
 decorarNavidad();
 
