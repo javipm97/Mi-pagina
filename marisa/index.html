@@ -174,6 +174,18 @@ h2.sec{font-size:26px}
 .dots:after{content:"";animation:dots 1.5s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .sync{font-size:15px;color:var(--muted);text-align:center}
+/* especial de Navidad */
+body.navidad{background:linear-gradient(180deg,#FFF5F8 0%,#FDEFF3 60%,#F3F7F5 100%)}
+body.navidad #app{padding-top:calc(env(safe-area-inset-top) + 14px)}
+.nieve{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.nieve i{position:absolute;top:-30px;color:#fff;font-style:normal;opacity:.9;text-shadow:0 0 2px #9DB8D6,0 0 4px #B9CFE6;animation:nevar linear infinite}
+@keyframes nevar{to{transform:translate(var(--x),110vh)}}
+.luces{position:fixed;top:0;left:0;right:0;height:22px;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none;z-index:6;padding-top:env(safe-area-inset-top);background:linear-gradient(#2E6B4A,#2E6B4A) center 6px/100% 2px no-repeat}
+.luces i{width:10px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:brillo 1.5s ease-in-out infinite}
+.luces i:nth-child(4n+1){background:#D7263D}.luces i:nth-child(4n+2){background:#F5B82E}.luces i:nth-child(4n+3){background:#2E9E62}.luces i:nth-child(4n){background:#4D8FE0}
+@keyframes brillo{50%{opacity:.35}}
+body.navidad .bubble{border-color:#F3C5CF}
+body.navidad .card,body.navidad .kpi,body.navidad .ach{background-image:radial-gradient(circle at 92% 12%,rgba(215,38,61,.06) 0 22px,transparent 23px)}
 </style>
 </head>
 <body>
@@ -181,11 +193,15 @@ h2.sec{font-size:26px}
 <div class="confetti" id="confetti"></div>
 <script src="lecciones-base.js"></script>
 <script src="banco.js"></script>
+<script src="navidad.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL = "https://mwsapcjzubisdszmwswp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_oe1TNOb-Y-Lu3jYI8wr5XA_nLDluFOf"; // clave pública
 const META_DIARIA = 3;
+const NAVIDAD_HASTA = "2027-01-07"; // el especial de Navidad se quita solo este día
+const esNavidad = () => !!window.BANCO_NAVIDAD && hoy() >= "2026-12-01" && hoy() < NAVIDAD_HASTA;
+const mascota = () => esNavidad() ? "zarita-navidad.svg" : "coco.svg";
 const LS_PROG = "marisalingo-progreso", LS_NEXT = "marisalingo-siguiente", LS_INSTALL = "marisalingo-instalar-visto";
 
 const $app = document.getElementById("app");
@@ -312,6 +328,10 @@ function pedirLeccion() {
   return pidiendo;
 }
 function leccionBase() {
+  if (esNavidad()) {
+    const kn = P.lessons.filter(l => String(l.src || "").startsWith("nav-")).length;
+    return generarLeccion(kn, window.BANCO_NAVIDAD, "nav-");
+  }
   const hechas = new Set(P.lessons.map(l => l.src));
   const L = window.LECCIONES_BASE || [];
   const nueva = L.find(l => !hechas.has(l.id));
@@ -356,10 +376,19 @@ const ANIMO_GEN = [
   "¡Fenomenal! Los verbos irregulares ya no te asustan.",
   "¡Lo estás haciendo de maravilla! Poquito a poco, y sin parar.",
 ];
-function generarLeccion(k) {
+const ANIMO_NAVIDAD = [
+  "¡Feliz Navidad, Marisa! Este es el mejor regalo que te puedes hacer: tu inglés crece cada día. 🎁",
+  "¡Ho, ho, ho! Zarita dice que este año estás en la lista de las que se portan muy bien. 🎅",
+  "¡Qué bien! Ya puedes contar tu Navidad en inglés. ¡Javi va a alucinar! 🎄",
+  "¡Lección terminada! Te has ganado un trocito de turrón. 🍬",
+  "¡Brindamos por ti! Ojalá el año que viene sea el de tu inglés en Chicago. 🥂",
+  "¡Estupendo! Ni con el atracón de Navidad dejas de practicar. ¡Así se hace! ⭐",
+];
+function generarLeccion(k, fuente, prefijo) {
   const B = window.BANCO; if (!B) return null;
-  const nU = B.orden.length, c = Math.floor(k / nU);
-  const u = B.unidades.find(x => x.id === B.orden[k % nU]);
+  const S = fuente || B;
+  const nU = S.orden.length, c = Math.floor(k / nU);
+  const u = S.unidades.find(x => x.id === S.orden[k % nU]);
   const rnd = rngDe(hashStr("marisa-" + k));
   const lista = barajar(u.frases, rngDe(hashStr(u.id)));
   const frases = [];
@@ -407,7 +436,7 @@ function generarLeccion(k) {
     return { tipo: "elegir", texto: `¿Cuál es ${nombre} de «${v[0]}» (${v[3]})?`, opciones: [...new Set(ops)], respuesta: correcta, pista_es: `${v[0]} → ${v[1]} → ${v[2]}` };
   }
   function parejasVocab() {
-    const t = B.vocab[k % B.vocab.length];
+    const t = S.vocab[k % S.vocab.length];
     const pares = barajar(t.pares, rnd).slice(0, 5).map(p => ({ en: p[0], es: p[1] }));
     return { tipo: "emparejar", texto: `Vocabulario: ${t.tema}`, pares, pista_es: "Palabras muy útiles para tus viajes." };
   }
@@ -416,7 +445,8 @@ function generarLeccion(k) {
     ex.huecos(F(4)), ex.ordenar(F(5)), k % 2 ? preguntaTiempo() : elegirVerbo(), ex.construir(F(6)),
     parejasVocab(), ex.hablar(F(7)), k % 2 ? elegirVerbo() : preguntaTiempo(),
   ];
-  return { id: "gen-" + k, titulo: u.titulo, emoji: u.emoji, gramatica: u.gramatica, ejercicios, animo_es: ANIMO_GEN[k % ANIMO_GEN.length] };
+  const animo = fuente === window.BANCO_NAVIDAD ? ANIMO_NAVIDAD[k % ANIMO_NAVIDAD.length] : ANIMO_GEN[k % ANIMO_GEN.length];
+  return { id: (prefijo || "gen-") + k, titulo: u.titulo, emoji: u.emoji, gramatica: u.gramatica, ejercicios, animo_es: animo };
 }
 
 /* ================== voz ================== */
@@ -455,8 +485,16 @@ const sOk = () => tono([[660, .12], [880, .2]]), sMal = () => tono([[300, .18], 
 /* ================== textos de ánimo ================== */
 function saludo() {
   const h = new Date().getHours();
+  if (esNavidad()) { const d = hoy().slice(5); return d === "12-24" ? "¡Feliz Nochebuena" : d === "12-25" ? "¡Feliz Navidad" : d === "12-31" ? "¡Feliz Nochevieja" : d === "01-01" ? "¡Feliz Año Nuevo" : d === "01-06" ? "¡Feliz día de Reyes" : h < 13 ? "¡Buenos días" : h < 21 ? "¡Buenas tardes" : "¡Buenas noches"; }
   return h < 13 ? "¡Buenos días" : h < 21 ? "¡Buenas tardes" : "¡Buenas noches";
 }
+const FRASES_NAVIDAD = [
+  "¡Ho, ho, ho! Hoy las lecciones vienen envueltas para regalo. 🎁",
+  "Esta Navidad aprendemos a contar las fiestas en inglés. ¿Empezamos? 🎄",
+  "¡Mira cómo nieva! Ideal para una lección calentita con turrón. ❄️",
+  "Javi está en Chicago con nieve de verdad. ¿Le contamos tu Navidad en inglés? ⛄",
+  "Mi propósito de Año Nuevo: que hables inglés como una campeona. ¡Vamos! 🥂",
+]
 const FRASES_COCO = [
   "¿Practicamos un poquito? ¡Me hace mucha ilusión!",
   "Cada día que practicas, Chicago está un poco más cerca. ✈️",
@@ -476,7 +514,7 @@ const ACIERTO_MAL = ["¡Casi!", "¡Uy, por poquito!", "No pasa nada, ¡a la pró
 /* ================== vistas principales ================== */
 let vista = "inicio";
 function cabecera(r) {
-  return `<div class="top"><div class="brand"><img src="coco.svg" alt="">Marisalingo</div>
+  return `<div class="top"><div class="brand"><img src="${mascota()}" alt="">Marisalingo</div>
     <div class="stats"><div class="pill fire" title="Días seguidos">🔥 ${r.racha}</div><div class="pill star" title="Puntos">⭐ ${r.xp}</div></div></div>`;
 }
 function pestanas() {
@@ -499,7 +537,7 @@ function render() {
 function vInicio(r) {
   const faltan = Math.max(0, META_DIARIA - r.hoyN);
   const pct = Math.min(1, r.hoyN / META_DIARIA), C = 2 * Math.PI * 34;
-  const frase = r.hoyN >= META_DIARIA ? "¡Meta de hoy cumplida! 🎉 Si te apetece, otra más es un regalo para tu cabeza."
+  const frase = esNavidad() && r.hoyN < META_DIARIA ? pick(FRASES_NAVIDAD) : r.hoyN >= META_DIARIA ? "¡Meta de hoy cumplida! 🎉 Si te apetece, otra más es un regalo para tu cabeza."
     : r.total === 0 ? "¡Hola! Soy Zarita, tu profe peludita. Vamos a aprender inglés juntas, poquito a poco."
     : r.racha >= 2 && r.hoyN === 0 ? `¡Llevas ${r.racha} días seguidos! Haz una lección hoy para no perder la racha. 🔥`
     : pick(FRASES_COCO);
@@ -508,7 +546,7 @@ function vInicio(r) {
   const instalar = ios && !instalada && !localStorage.getItem(LS_INSTALL)
     ? `<div class="install"><div>📲 <b>Ponla en tu pantalla de inicio:</b> toca el botón Compartir <b>⬆️</b> de Safari y luego <b>«Añadir a pantalla de inicio»</b>.</div><button id="cerrar-instalar" aria-label="Cerrar">×</button></div>` : "";
   return `${instalar}
-  <div class="hero"><img src="coco.svg" alt="Zarita"><div class="bubble">${saludo()}, <b>Marisa</b>! ${esc(frase)}</div></div>
+  <div class="hero"><img src="${mascota()}" alt="Zarita"><div class="bubble">${saludo()}, <b>Marisa</b>! ${esc(frase)}</div></div>
   <div class="card goal"><div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="#F6E1E9" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="${pct >= 1 ? "#2E9E62" : "#D94F80"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}"/></svg><span>${r.hoyN}/${META_DIARIA}</span></div>
     <div><h3>Meta de hoy</h3><p>${faltan ? `Te ${faltan === 1 ? "queda 1 lección" : `quedan ${faltan} lecciones`} (unos ${faltan * 6} minutos)` : "¡Conseguida! Eres un sol ☀️"}</p></div></div>
   <button class="btn" id="empezar">${r.hoyN ? "▶︎ Otra lección" : "▶︎ Empezar lección"}</button>
@@ -539,9 +577,10 @@ function vProgreso(r) {
 /* ================== flujo de lección ================== */
 async function empezar() {
   vista = "leccion";
+  if (esNavidad()) return iniciarLeccion(leccionBase());
   let l = siguienteGuardada();
   if (l) { localStorage.removeItem(LS_NEXT); iniciarLeccion(l); setTimeout(pedirLeccion, 1500); return; }
-  $app.innerHTML = `<div class="loading"><img src="coco.svg" alt=""><h2>Zarita está preparando tu lección<span class="dots"></span></h2><p style="color:var(--muted)">Solo tarda un momentito</p></div>`;
+  $app.innerHTML = `<div class="loading"><img src="${mascota()}" alt=""><h2>Zarita está preparando tu lección<span class="dots"></span></h2><p style="color:var(--muted)">Solo tarda un momentito</p></div>`;
   const espera = new Promise(res => setTimeout(() => res(null), 30000));
   l = await Promise.race([pedirLeccion(), espera]);
   if (l) { localStorage.removeItem(LS_NEXT); setTimeout(pedirLeccion, 1500); }
@@ -567,7 +606,7 @@ function confirmarSalida() { return L.hechos === 0 || window.confirm("¿Salir de
 function pantallaGramatica() {
   const g = L.lec.gramatica;
   const ej = (g.ejemplos || []).map((x, i) => `<div class="ex"><button class="spk" data-say="${i}">🔊</button><div><b>${esc(x.en)}</b><span>${esc(x.es)}</span></div></div>`).join("");
-  marcoLeccion(`<div class="coco-row"><img src="coco.svg" alt=""><div><div class="kind">${esc(L.lec.emoji || "📘")} Hoy aprendemos</div><h2 style="font-size:24px">${esc(L.lec.titulo || "")}</h2></div></div>
+  marcoLeccion(`<div class="coco-row"><img src="${mascota()}" alt=""><div><div class="kind">${esc(L.lec.emoji || "📘")} Hoy aprendemos</div><h2 style="font-size:24px">${esc(L.lec.titulo || "")}</h2></div></div>
     <div class="grammar"><h2>${esc(g.titulo)}</h2><p>${esc(g.explicacion_es)}</p>${ej}</div>`, `<button class="btn" id="vamos">¡Vamos!</button>`);
   $app.querySelectorAll("[data-say]").forEach(b => b.onclick = () => hablar(g.ejemplos[b.dataset.say].en));
   $app.querySelector("#vamos").onclick = siguiente;
@@ -817,7 +856,7 @@ function terminar() {
   const pct = Math.round(100 * c / n);
   const titulo = c === n ? "¡Lección perfecta!" : pick(ANIMO_FIN);
   const extra = rachaNueva && r.racha > 1 ? ` ¡Y ya llevas ${r.racha} días seguidos! 🔥` : r.hoyN === META_DIARIA ? " ¡Has cumplido la meta de hoy! 🎯" : "";
-  $app.innerHTML = `<div class="done"><img src="coco.svg" alt=""><h1>${esc(titulo)}</h1>
+  $app.innerHTML = `<div class="done"><img src="${mascota()}" alt=""><h1>${esc(titulo)}</h1>
     <p class="msg">${esc(L.lec.animo_es || "¡Muy bien, Marisa!")}${esc(extra)}</p>
     <div class="row3"><div class="box xp"><b>+${x}</b><span>⭐ PUNTOS</span></div><div class="box acc"><b>${pct}%</b><span>🎯 ACIERTOS</span></div><div class="box fire"><b>${r.racha}</b><span>🔥 RACHA</span></div></div>
     ${nuevos.map(l => `<div class="newach">🎉 ¡Nuevo logro! <b>${l.e} ${esc(l.t)}</b></div>`).join("")}
@@ -827,7 +866,7 @@ function terminar() {
 }
 
 function confeti() {
-  const box = document.getElementById("confetti"), cols = ["#F59BBB", "#D94F80", "#F5B82E", "#B9A2E8", "#7ED6A8", "#FFD6E3"];
+  const box = document.getElementById("confetti"), cols = esNavidad() ? ["#D7263D", "#2E9E62", "#F5B82E", "#FFFFFF", "#F59BBB"] : ["#F59BBB", "#D94F80", "#F5B82E", "#B9A2E8", "#7ED6A8", "#FFD6E3"];
   for (let i = 0; i < 70; i++) {
     const p = document.createElement("i");
     p.style.left = Math.random() * 100 + "vw"; p.style.background = pick(cols);
@@ -836,6 +875,25 @@ function confeti() {
   }
   setTimeout(() => box.innerHTML = "", 5000);
 }
+
+/* ================== decoración de Navidad ================== */
+function decorarNavidad() {
+  if (!esNavidad()) return;
+  document.body.classList.add("navidad");
+  const nieve = document.createElement("div"); nieve.className = "nieve"; nieve.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 36; i++) {
+    const c = document.createElement("i"); c.textContent = i % 3 ? "•" : "❄";
+    c.style.left = Math.random() * 100 + "vw"; c.style.fontSize = (i % 3 ? 10 + Math.random() * 10 : 14 + Math.random() * 12) + "px";
+    c.style.animationDuration = 8 + Math.random() * 10 + "s"; c.style.animationDelay = -Math.random() * 18 + "s";
+    c.style.setProperty("--x", (Math.random() * 60 - 30) + "px");
+    nieve.appendChild(c);
+  }
+  document.body.appendChild(nieve);
+  const luces = document.createElement("div"); luces.className = "luces"; luces.setAttribute("aria-hidden", "true");
+  luces.innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="animation-delay:${(i % 3) * .5}s"></i>`).join("");
+  document.body.appendChild(luces);
+}
+decorarNavidad();
 
 /* ================== arranque ================== */
 render();
